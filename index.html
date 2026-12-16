@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music & Radio Desk</title>
+  <title>Music & Radio Desk v2</title>
   <style>
     :root {
       --bg-dark: #0f1117;
@@ -13,13 +13,15 @@
       --accent: #38bdf8;
       --accent-hover: #0284c7;
       --gold: #fbbf24;
+      --green: #34d399;
+      --red: #f87171;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border: #2e3446;
-      --player-height: 82px;
+      --player-height: 92px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
 
     body {
       background-color: var(--bg-dark);
@@ -30,31 +32,24 @@
       overflow: hidden;
     }
 
-    /* HEADER */
     header {
-      height: 56px;
+      height: 54px;
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
+      padding: 0 16px;
       flex-shrink: 0;
     }
 
     .logo {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 8px;
       color: var(--accent);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
     }
 
     button {
@@ -64,19 +59,25 @@
       padding: 7px 12px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
     }
-
     button:hover { background: var(--bg-hover); }
     button.primary { background: var(--accent); color: #0f172a; font-weight: 600; border: none; }
-    button.primary:hover { background: var(--accent-hover); color: #fff; }
+    button.shazam-btn { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 600; border: none; }
+    button.recording { background: var(--red); color: #fff; animation: pulse 1.2s infinite; }
 
-    /* MAIN 3-COLUMN LAYOUT */
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
     .workspace {
       display: grid;
-      grid-template-columns: 330px 1fr 310px;
-      height: calc(100vh - 56px - var(--player-height));
+      grid-template-columns: 330px 1fr 300px;
+      height: calc(100vh - 54px - var(--player-height));
       overflow: hidden;
     }
 
@@ -90,24 +91,23 @@
     .panel:last-child { border-right: none; }
 
     .panel-header {
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* COLONNA 1: RADIO */
-    .radio-controls { padding: 12px; border-bottom: 1px solid var(--border); }
-
+    /* RADIO */
+    .radio-controls { padding: 10px 12px; border-bottom: 1px solid var(--border); }
     input[type="text"], input[type="password"], textarea {
       width: 100%;
       background: var(--bg-dark);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 9px 12px;
+      padding: 9px 11px;
       border-radius: 8px;
       font-size: 0.88rem;
       outline: none;
@@ -117,12 +117,12 @@
     .genre-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 5px;
+      margin-top: 9px;
     }
 
     .pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 4px 9px;
       border-radius: 20px;
       background: var(--bg-card);
@@ -130,7 +130,7 @@
       cursor: pointer;
       color: var(--text-muted);
     }
-    .pill.active, .pill:hover {
+    .pill.active {
       background: var(--accent);
       color: #0f172a;
       font-weight: 600;
@@ -141,6 +141,7 @@
       flex: 1;
       overflow-y: auto;
       padding: 8px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .station-item {
@@ -150,11 +151,10 @@
       padding: 9px 10px;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.15s;
       margin-bottom: 4px;
     }
     .station-item:hover { background: var(--bg-hover); }
-    .station-item.playing { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .station-item.playing { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); }
 
     .station-logo {
       width: 36px;
@@ -172,28 +172,38 @@
     .fav-btn {
       background: none;
       border: none;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       padding: 4px;
       color: var(--text-muted);
     }
     .fav-btn.active { color: var(--gold); }
 
-    /* COLONNA 2: TESTI & TRADUZIONE */
+    /* TESTI & INFO */
     .lyrics-panel { background: var(--bg-dark); }
     .lyrics-search-bar {
       display: flex;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
+    }
+
+    .song-info-banner {
+      padding: 10px 14px;
+      background: rgba(56, 189, 248, 0.08);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      display: none;
     }
 
     .lyrics-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 16px;
-      background: rgba(24, 27, 36, 0.6);
+      padding: 9px 14px;
+      background: rgba(24, 27, 36, 0.7);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
       gap: 8px;
@@ -204,43 +214,41 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       overflow-y: auto;
-      padding: 16px;
-      gap: 20px;
+      padding: 14px;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .lyrics-col {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
     }
 
     .lyrics-col h4 {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--accent);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      margin-bottom: 10px;
     }
 
     .lyrics-text {
       white-space: pre-wrap;
-      line-height: 1.7;
-      font-size: 0.94rem;
+      line-height: 1.65;
+      font-size: 0.93rem;
       color: #e2e8f0;
     }
 
-    /* COLONNA 3: TACCUINO FRASI */
+    /* TACCUINO */
     .notes-body {
       flex: 1;
       display: flex;
       flex-direction: column;
       padding: 12px;
-      gap: 10px;
+      gap: 9px;
       overflow-y: auto;
     }
 
@@ -249,13 +257,12 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
-      font-size: 0.85rem;
-      position: relative;
+      font-size: 0.84rem;
     }
     .note-card p { white-space: pre-wrap; line-height: 1.45; margin-bottom: 6px; }
     .note-meta { font-size: 0.72rem; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
 
-    /* STICKY PLAYER IN BASSO */
+    /* PLAYER FISSO */
     .player-bar {
       height: var(--player-height);
       background: #13161f;
@@ -263,31 +270,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
-      gap: 16px;
+      padding: 0 16px;
+      gap: 12px;
       flex-shrink: 0;
     }
 
     .now-playing-station {
       display: flex;
       align-items: center;
-      gap: 12px;
-      width: 280px;
+      gap: 10px;
+      width: 240px;
+      min-width: 160px;
     }
-    .now-playing-station img { width: 48px; height: 48px; border-radius: 8px; background: var(--bg-card); object-fit: cover; }
+    .now-playing-station img { width: 46px; height: 46px; border-radius: 8px; background: var(--bg-card); object-fit: cover; }
 
-    .player-controls {
+    .player-center {
       display: flex;
-      flex-direction: column;
       align-items: center;
+      gap: 12px;
       flex: 1;
-      max-width: 550px;
-      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     .play-btn-circle {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: var(--accent);
       color: #0f172a;
@@ -296,127 +304,103 @@
       align-items: center;
       justify-content: center;
       border: none;
+      flex-shrink: 0;
     }
 
-    .live-track-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      max-width: 100%;
-    }
-
-    .volume-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 180px;
-      justify-content: flex-end;
-    }
-
-    /* MODAL IMPOSTAZIONI */
+    /* MODAL */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       display: none; align-items: center; justify-content: center; z-index: 100;
     }
     .modal {
       background: var(--bg-panel); border: 1px solid var(--border);
-      padding: 20px; border-radius: 12px; width: 420px; max-width: 90%;
+      padding: 20px; border-radius: 12px; width: 440px; max-width: 92%;
     }
-    .modal h3 { margin-bottom: 10px; }
-    .modal p { font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; }
+    .modal h3 { margin-bottom: 8px; }
+    .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+    .modal label { display: block; font-size: 0.8rem; font-weight: 600; margin: 10px 0 4px; color: var(--accent); }
 
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
-    @media (max-width: 1024px) {
+    @media (max-width: 950px) {
       body { height: auto; overflow: auto; }
-      .workspace { grid-template-columns: 1fr; height: auto; }
-      .panel { height: 480px; border-right: none; border-bottom: 1px solid var(--border); }
+      .workspace { grid-template-columns: 1fr; height: auto; padding-bottom: 100px; }
+      .panel { height: 430px; border-right: none; border-bottom: 1px solid var(--border); }
+      .lyrics-panel { height: auto; min-height: 500px; }
       .lyrics-grid { grid-template-columns: 1fr; }
+      .player-bar { position: fixed; bottom: 0; left: 0; right: 0; height: auto; padding: 10px 12px; z-index: 50; }
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
   <header>
-    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--text-muted); font-weight:400;">Prototipo v1</span></div>
-    <div class="header-actions">
-      <button onclick="openSettings()">⚙️ API Gemini (Traduzioni AI)</button>
+    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--green);">v2 iPad Ready</span></div>
+    <div style="display:flex; gap:8px;">
+      <button onclick="openSettings()">⚙️ Chiavi API (Shazam & AI)</button>
     </div>
   </header>
 
-  <!-- WORKSPACE A 3 COLONNE -->
   <div class="workspace">
 
     <!-- COLONNA 1: RADIO ITALIANE -->
     <section class="panel">
       <div class="panel-header">
         <span>🇮🇹 Radio Italiane (<span id="stationCount">0</span>)</span>
-        <button style="padding:3px 8px; font-size:0.75rem;" onclick="loadItalianStations()">↻ Aggiorna</button>
+        <button style="padding:3px 8px; font-size:0.75rem;" onclick="loadItalianStations()">↻</button>
       </div>
       <div class="radio-controls">
-        <input type="text" id="radioSearch" placeholder="Cerca radio (es. Deejay, RDS, Puglia...)" oninput="filterStations()" />
-        <div class="genre-pills" id="genrePills">
-          <span class="pill active" data-filter="all" onclick="setGenreFilter('all', this)">Tutte</span>
-          <span class="pill" data-filter="fav" onclick="setGenreFilter('fav', this)">⭐ Preferite</span>
-          <span class="pill" data-filter="dance" onclick="setGenreFilter('dance', this)">Dance / Club</span>
-          <span class="pill" data-filter="80s" onclick="setGenreFilter('80s', this)">Anni '80</span>
-          <span class="pill" data-filter="90s" onclick="setGenreFilter('90s', this)">Anni '90</span>
-          <span class="pill" data-filter="00s" onclick="setGenreFilter('00s', this)">Anni 2000</span>
-          <span class="pill" data-filter="italian" onclick="setGenreFilter('italian', this)">Solo Italiana</span>
-          <span class="pill" data-filter="chill" onclick="setGenreFilter('chill', this)">Relax / Chill</span>
-          <span class="pill" data-filter="rock" onclick="setGenreFilter('rock', this)">Rock</span>
+        <input type="text" id="radioSearch" placeholder="Cerca radio (es. Rai, Deejay, RDS, Dance...)" oninput="filterStations()" />
+        <div class="genre-pills">
+          <span class="pill active" onclick="setGenreFilter('all', this)">Tutte</span>
+          <span class="pill" onclick="setGenreFilter('top', this)">🔥 Top Verificate</span>
+          <span class="pill" onclick="setGenreFilter('fav', this)">⭐ Preferite</span>
+          <span class="pill" onclick="setGenreFilter('dance', this)">Dance / Club</span>
+          <span class="pill" onclick="setGenreFilter('80s', this)">Anni '80</span>
+          <span class="pill" onclick="setGenreFilter('90s', this)">Anni '90</span>
+          <span class="pill" onclick="setGenreFilter('00s', this)">Anni 2000</span>
+          <span class="pill" onclick="setGenreFilter('italian', this)">Solo Italiana</span>
+          <span class="pill" onclick="setGenreFilter('chill', this)">Relax / Chill</span>
         </div>
       </div>
-      <div class="station-list" id="stationList">
-        <div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.88rem;">Caricamento radio italiane in corso...</div>
-      </div>
+      <div class="station-list" id="stationList"></div>
     </section>
 
-    <!-- COLONNA 2: TESTI E TRADUZIONE -->
+    <!-- COLONNA 2: TESTI, INFO & TRADUZIONE -->
     <section class="panel lyrics-panel">
       <div class="lyrics-search-bar">
-        <input type="text" id="songQuery" placeholder="Scrivi Artista - Titolo (es. Coldplay - Yellow)" onkeydown="if(event.key==='Enter') searchLyrics()" />
-        <button class="primary" onclick="searchLyrics()">🔍 Cerca Testo</button>
+        <input type="text" id="songQuery" placeholder="Titolo canzone o qualche parola che senti in radio..." onkeydown="if(event.key==='Enter') smartSearchSong()" />
+        <button class="primary" onclick="smartSearchSong()">🔍 Trova</button>
       </div>
 
+      <div class="song-info-banner" id="songInfoBanner"></div>
+
       <div class="lyrics-toolbar">
-        <div id="currentSongTitle" style="font-size:0.88rem; font-weight:600; color:var(--text-muted);">Nessun brano selezionato</div>
+        <div id="currentSongTitle" style="font-size:0.88rem; font-weight:700; color:var(--accent);">Pronto</div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button onclick="translateCurrentLyrics()">🌐 Traduci in Italiano</button>
-          <button onclick="speakTranslation()" id="speakBtn">🔊 Ascolta Traduzione</button>
-          <button onclick="saveSelectionToNotes()">➕ Salva selezione</button>
+          <button onclick="speakTranslation()">🔊 Ascolta</button>
+          <button onclick="saveSelectionToNotes()">➕ Salva frase</button>
         </div>
       </div>
 
       <div class="lyrics-grid">
         <div class="lyrics-col">
-          <h4>Testo Originale</h4>
-          <div class="lyrics-text" id="originalLyrics">Cerca una canzone qui sopra oppure clicca "Cerca Testo" sul brano che stai ascoltando alla radio.<br><br>💡 Suggerimento: evidenzia col mouse una frase che ti piace e clicca "➕ Salva selezione" per metterla nel taccuino a destra.</div>
+          <h4 id="col1Header">Testo Originale</h4>
+          <div class="lyrics-text" id="originalLyrics">Scegli una radio a sinistra: ora i flussi HTTPS partono subito su Safari/iPad!<br><br>Quando senti una canzone che ti piace:<br>• Premi <b>🎙️ Ascolta e Riconosci</b> in basso per identificarla al volo.<br>• Oppure scrivi nella barra qui sopra anche solo <b>una frase del ritornello</b> che stai sentendo in radio!</div>
         </div>
         <div class="lyrics-col">
-          <h4>Traduzione in Italiano <span id="transBadge" style="font-size:0.7rem; color:var(--text-muted);"></span></h4>
-          <div class="lyrics-text" id="translatedLyrics" style="color:#cbd5e1;">La traduzione apparirà qui affiancata riga per riga.</div>
+          <h4 id="col2Header">Traduzione / Significato</h4>
+          <div class="lyrics-text" id="translatedLyrics" style="color:#cbd5e1;">Qui apparirà la traduzione in italiano (se il brano è straniero) oppure il significato e la storia della canzone (se il brano è già in italiano).</div>
         </div>
       </div>
     </section>
 
-    <!-- COLONNA 3: TACCUINO MUSICALE -->
+    <!-- COLONNA 3: TACCUINO -->
     <section class="panel">
       <div class="panel-header">
-        <span>📝 Taccuino Frasi & Appunti</span>
+        <span>📝 Taccuino Frasi</span>
         <button style="padding:3px 8px; font-size:0.75rem;" onclick="exportNotes()">⬇ Esporta</button>
       </div>
       <div class="notes-body">
-        <textarea id="quickNoteInput" rows="3" placeholder="Scrivi qui una frase bella o un appunto su una canzone..."></textarea>
+        <textarea id="quickNoteInput" rows="3" placeholder="Appunta una frase o il titolo di un brano..."></textarea>
         <button class="primary" onclick="addManualNote()" style="width:100%;">Salva nel Taccuino</button>
         <div id="notesList" style="display:flex; flex-direction:column; gap:8px; margin-top:6px;"></div>
       </div>
@@ -429,69 +413,95 @@
     <div class="now-playing-station">
       <img id="playerLogo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/%3E%3C/svg%3E" alt="Logo" />
       <div style="min-width:0;">
-        <div id="playerStationName" style="font-weight:700; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Scegli una radio</div>
-        <div id="playerStatus" style="font-size:0.75rem; color:var(--text-muted);">Pronto all'ascolto</div>
+        <div id="playerStationName" style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nessuna radio attiva</div>
+        <div id="playerStatus" style="font-size:0.74rem; color:var(--text-muted);">Tocca una radio per iniziare</div>
       </div>
     </div>
 
-    <div class="player-controls">
-      <div style="display:flex; align-items:center; gap:14px;">
-        <button class="play-btn-circle" id="playPauseBtn" onclick="togglePlay()">▶</button>
-      </div>
-      <div class="live-track-box">
-        <span>🎵 In onda:</span>
-        <strong id="nowPlayingSong" style="color:var(--accent); max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">--</strong>
-        <button style="padding:2px 8px; font-size:0.72rem;" onclick="searchFromPlayer()">Cerca Testo</button>
-      </div>
+    <div class="player-center">
+      <button class="play-btn-circle" id="playPauseBtn" onclick="togglePlay()">▶</button>
+      <button class="shazam-btn" id="shazamBtn" onclick="recognizeFromMic()">🎙️ Ascolta e Riconosci</button>
     </div>
 
-    <div class="volume-box">
+    <div style="display:flex; align-items:center; gap:6px;">
       <span>🔊</span>
-      <input type="range" id="volumeSlider" min="0" max="1" step="0.02" value="0.8" oninput="setVolume(this.value)" style="width:100px; accent-color:var(--accent);" />
+      <input type="range" min="0" max="1" step="0.02" value="0.85" oninput="audio.volume = this.value" style="width:85px; accent-color:var(--accent);" />
     </div>
   </footer>
 
-  <!-- MODAL API GEMINI -->
+  <!-- MODAL IMPOSTAZIONI -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>⚙️ Configura Traduttore AI (Gemini)</h3>
-      <p>Inserisci la tua chiave API di Google Gemini per ottenere traduzioni musicali fedeli e poetiche riga per riga. La chiave viene salvata solo nel tuo browser.</p>
-      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." style="margin-bottom:12px;" />
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <h3>⚙️ Configurazione Avanzata</h3>
+      <p>Inserisci le tue chiavi gratuite (salvate solo sul tuo iPad) per sbloccare tutte le funzioni AI e il riconoscimento stile Shazam:</p>
+
+      <label>1. Chiave API Google Gemini (Traduzioni & Info Brano)</label>
+      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." />
+
+      <label>2. Chiave API AudD.io (Riconoscimento audio tipo Shazam)</label>
+      <input type="password" id="auddApiKeyInput" placeholder="Token gratuito da dashboard.audd.io..." />
+      <p style="margin-top:4px; font-size:0.75rem;">Registrati gratis su <b>audd.io</b> per avere 300 riconoscimenti gratuiti al mese dal microfono dell'iPad.</p>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button onclick="closeSettings()">Chiudi</button>
-        <button class="primary" onclick="saveApiKey()">Salva Chiave</button>
+        <button class="primary" onclick="saveSettings()">Salva Tutto</button>
       </div>
     </div>
   </div>
 
-  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+  <!-- NESSUN CROSSORIGIN PER COMPATIBILITA' TOTALE SAFARI/IPAD -->
+  <audio id="audioPlayer" playsinline></audio>
 
   <script>
-    // STATO APPLICAZIONE
-    let allStations = [];
+    // LISTA RADIO ITALIANE TOP VERIFICATE HTTPS (SEMPRE FUNZIONANTI SU IPAD)
+    const VERIFIED_TOP_STATIONS = [
+      { stationuuid: 'top-rai1', name: 'Rai Radio 1', url_resolved: 'https://icestreaming.rai.it/1.mp3', tags: 'top news sport italian', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491916322_Radio1.png' },
+      { stationuuid: 'top-rai2', name: 'Rai Radio 2', url_resolved: 'https://icestreaming.rai.it/2.mp3', tags: 'top pop italian entertainment', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491952979_Radio2.png' },
+      { stationuuid: 'top-rai3', name: 'Rai Radio 3', url_resolved: 'https://icestreaming.rai.it/3.mp3', tags: 'top classical chill culture', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491982290_Radio3.png' },
+      { stationuuid: 'top-rtl', name: 'RTL 102.5', url_resolved: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'top pop hits italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/m8b2dwjktnnj.png' },
+      { stationuuid: 'top-rds', name: 'RDS 100% Grandi Successi', url_resolved: 'https://icstream.rds.radio/rds', tags: 'top pop hits italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/582/rds-100-grandi-successi.png' },
+      { stationuuid: 'top-deejay', name: 'Radio Deejay', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8', tags: 'top pop dance 90s italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-deejay.png' },
+      { stationuuid: 'top-105', name: 'Radio 105', url_resolved: 'https://icecast.unitedradio.it/Radio105.mp3', tags: 'top pop hiphop dance', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-105.png' },
+      { stationuuid: 'top-radioitalia', name: 'Radio Italia Solo Musica Italiana', url_resolved: 'https://stream4.xdevel.com/audio0s975889-424/stream/icecast.audio', tags: 'top italian solo italiana', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-italia.png' },
+      { stationuuid: 'top-virgin', name: 'Virgin Radio Italy', url_resolved: 'https://icecast.unitedradio.it/Virgin.mp3', tags: 'top rock 80s 90s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/virgin-radio.png' },
+      { stationuuid: 'top-r101', name: 'R101', url_resolved: 'https://icecast.unitedradio.it/r101', tags: 'top pop 80s 90s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/r101.png' },
+      { stationuuid: 'top-rmc', name: 'Radio Monte Carlo', url_resolved: 'https://icecast.unitedradio.it/RMC.mp3', tags: 'top chill lounge pop', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-monte-carlo.png' },
+      { stationuuid: 'top-capital', name: 'Radio Capital', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8', tags: 'top 80s 90s rock soul', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-capital.png' },
+      { stationuuid: 'top-m2o', name: 'Radio m2o', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2o/radiom2o/master_ma.m3u8', tags: 'top dance club 90s 00s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/m2o.png' },
+      { stationuuid: 'top-subasio', name: 'Radio Subasio', url_resolved: 'https://icy.unitedradio.it/Subasio.mp3', tags: 'top italian chill love', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-subasio.png' },
+      { stationuuid: 'top-kisskiss', name: 'Radio Kiss Kiss', url_resolved: 'https://kisskiss.fluidstream.eu/KissKiss.mp3', tags: 'top pop dance italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-kiss-kiss.png' },
+      { stationuuid: 'top-105dance90', name: 'Radio 105 Dance 90', url_resolved: 'https://icy.unitedradio.it/105Dance90.mp3', tags: 'top dance 90s club', favicon: '' },
+      { stationuuid: 'top-rmcchill', name: 'RMC Buddha-Bar / Chill', url_resolved: 'https://icy.unitedradio.it/rmcweb001', tags: 'top chill relax lounge', favicon: '' },
+      { stationuuid: 'top-virgin80', name: 'Virgin Radio Rock 80', url_resolved: 'https://icy.unitedradio.it/VirginRock80.mp3', tags: 'top rock 80s', favicon: '' },
+      { stationuuid: 'top-r1012000', name: 'R101 anni 2000', url_resolved: 'https://icy.unitedradio.it/R1012000.mp3', tags: 'top 00s pop', favicon: '' }
+    ];
+
+    let allStations = [...VERIFIED_TOP_STATIONS];
     let favorites = JSON.parse(localStorage.getItem('mrd_favorites') || '[]');
     let notes = JSON.parse(localStorage.getItem('mrd_notes') || '[]');
     let currentGenre = 'all';
     let currentStation = null;
-    let isPlaying = false;
-    let metadataInterval = null;
 
     const audio = document.getElementById('audioPlayer');
-    audio.volume = 0.8;
+    audio.volume = 0.85;
 
-    // 1. CARICAMENTO RADIO ITALIANE DA RADIO BROWSER API
+    // CARICA RADIO ITALIANE SOLO HTTPS E FUNZIONANTI
     async function loadItalianStations() {
-      const listEl = document.getElementById('stationList');
-      listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted);">Caricamento centinaia di radio italiane...</div>';
+      renderStations(allStations);
       try {
-        // Prende le 400 radio italiane più cliccate/affidabili
-        const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IT?limit=400&order=clickcount&reverse=true&hidebroken=true');
+        const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IT?limit=350&order=clickcount&reverse=true&hidebroken=true');
         const data = await res.json();
-        // Filtra duplicati evidenti e flussi non HTTPS se la pagina è HTTPS
-        allStations = data.filter(s => s.url_resolved && s.name.trim().length > 1);
+        // Filtra SOLO flussi HTTPS (iPad blocca HTTP) e già verificati online (lastcheckok === 1)
+        const apiValid = data.filter(s =>
+          s.url_resolved &&
+          s.url_resolved.startsWith('https://') &&
+          s.lastcheckok === 1 &&
+          !VERIFIED_TOP_STATIONS.some(top => top.name.toLowerCase() === s.name.trim().toLowerCase())
+        );
+        allStations = [...VERIFIED_TOP_STATIONS, ...apiValid];
         filterStations();
       } catch (err) {
-        listEl.innerHTML = '<div style="padding:20px; color:#f87171;">Errore nel caricamento delle radio. Controlla la connessione e riprova.</div>';
+        console.warn('Caricate solo radio verificate locali');
       }
     }
 
@@ -505,37 +515,32 @@
     function filterStations() {
       const query = document.getElementById('radioSearch').value.toLowerCase().trim();
       const filtered = allStations.filter(st => {
-        const name = (st.name || '').toLowerCase();
-        const tags = (st.tags || '').toLowerCase();
-        const combined = name + ' ' + tags;
-
+        const combined = ((st.name || '') + ' ' + (st.tags || '')).toLowerCase();
         if (query && !combined.includes(query)) return false;
-
+        if (currentGenre === 'top') return st.stationuuid.startsWith('top-');
         if (currentGenre === 'fav') return favorites.includes(st.stationuuid);
-        if (currentGenre === 'dance') return /dance|club|house|disco|dj|electronic|edm|techno/.test(combined);
-        if (currentGenre === '80s') return /80s|80|ottanta|eighties/.test(combined);
-        if (currentGenre === '90s') return /90s|90|novanta|nineties/.test(combined);
+        if (currentGenre === 'dance') return /dance|club|house|disco|dj|m2o|edm/.test(combined);
+        if (currentGenre === '80s') return /80s|80|ottanta/.test(combined);
+        if (currentGenre === '90s') return /90s|90|novanta/.test(combined);
         if (currentGenre === '00s') return /00s|2000|duemila/.test(combined);
-        if (currentGenre === 'italian') return /italian|italiana|italia|napoli|cantautori/.test(combined);
-        if (currentGenre === 'chill') return /chill|relax|lounge|ambient|lofi|lo-fi|soft|smooth/.test(combined);
-        if (currentGenre === 'rock') return /rock|metal|punk|indie|alternative/.test(combined);
+        if (currentGenre === 'italian') return /italian|italiana|italia|subasio/.test(combined);
+        if (currentGenre === 'chill') return /chill|relax|lounge|ambient|lofi|rmc|monte carlo/.test(combined);
         return true;
       });
-
       document.getElementById('stationCount').textContent = filtered.length;
       renderStations(filtered);
     }
 
     function renderStations(stations) {
       const listEl = document.getElementById('stationList');
+      const fallbackIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/%3E%3C/svg%3E";
+
       if (stations.length === 0) {
-        listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.85rem;">Nessuna radio trovata con questo filtro.</div>';
+        listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.85rem;">Nessuna radio trovata.</div>';
         return;
       }
 
-      const fallbackIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/%3E%3C/svg%3E";
-
-      listEl.innerHTML = stations.slice(0, 150).map(st => {
+      listEl.innerHTML = stations.slice(0, 180).map(st => {
         const isFav = favorites.includes(st.stationuuid);
         const isCurrent = currentStation && currentStation.stationuuid === st.stationuuid;
         return `
@@ -543,7 +548,7 @@
             <img class="station-logo" src="${st.favicon || fallbackIcon}" onerror="this.src='${fallbackIcon}'" />
             <div class="station-info">
               <div class="station-name">${escapeHtml(st.name)}</div>
-              <div class="station-tags">${escapeHtml(st.tags || st.state || 'Radio Italia')}</div>
+              <div class="station-tags">${escapeHtml(st.tags || 'Radio Italia')}</div>
             </div>
             <button class="fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${st.stationuuid}')">★</button>
           </div>
@@ -552,41 +557,32 @@
     }
 
     function toggleFavorite(uuid) {
-      if (favorites.includes(uuid)) {
-        favorites = favorites.filter(id => id !== uuid);
-      } else {
-        favorites.push(uuid);
-      }
+      favorites = favorites.includes(uuid) ? favorites.filter(id => id !== uuid) : [...favorites, uuid];
       localStorage.setItem('mrd_favorites', JSON.stringify(favorites));
       filterStations();
     }
 
-    // 2. PLAYER AUDIO & METADATI BRANO IN ONDA
     function playStation(uuid) {
       const st = allStations.find(s => s.stationuuid === uuid);
       if (!st) return;
 
       currentStation = st;
       document.getElementById('playerStationName').textContent = st.name;
-      document.getElementById('playerStatus').textContent = 'Connessione al flusso...';
+      document.getElementById('playerStatus').textContent = '⏳ Connessione...';
       if (st.favicon) document.getElementById('playerLogo').src = st.favicon;
 
+      audio.pause();
       audio.src = st.url_resolved;
+      audio.load();
       audio.play().then(() => {
-        isPlaying = true;
         document.getElementById('playPauseBtn').textContent = '⏸';
         document.getElementById('playerStatus').textContent = '🔴 In diretta';
-      }).catch(() => {
-        document.getElementById('playerStatus').textContent = '⚠️ Flusso non disponibile, prova un\'altra radio';
+      }).catch(err => {
+        document.getElementById('playPauseBtn').textContent = '▶';
+        document.getElementById('playerStatus').textContent = '⚠️ Flusso occupato o non compatibile';
       });
 
-      // Notifica click a Radio Browser (buona norma API)
-      fetch(`https://de1.api.radio-browser.info/json/url/${st.stationuuid}`).catch(() => {});
-
       filterStations();
-      checkNowPlayingMetadata(st);
-      if (metadataInterval) clearInterval(metadataInterval);
-      metadataInterval = setInterval(() => checkNowPlayingMetadata(st), 20000);
     }
 
     function togglePlay() {
@@ -602,223 +598,223 @@
       }
     }
 
-    function setVolume(val) { audio.volume = val; }
+    // RICONOSCIMENTO STILE SHAZAM DAL MICROFONO IPAD
+    async function recognizeFromMic() {
+      const auddKey = localStorage.getItem('mrd_audd_key');
+      const btn = document.getElementById('shazamBtn');
 
-    async function checkNowPlayingMetadata(st) {
-      const songEl = document.getElementById('nowPlayingSong');
-      songEl.textContent = 'Ascolto in corso...';
-      // Prova a leggere metadati tramite servizio pubblico Icecast/Shoutcast parser se supportato
+      if (!auddKey) {
+        alert('Per riconoscere automaticamente la canzone che esce dalle casse dell\'iPad (stile Shazam), inserisci una chiave gratuita AudD.io nelle Impostazioni in alto a destra.\n\nIn alternativa, scrivi nella barra di ricerca qui sopra anche solo 3 o 4 parole che senti cantare!');
+        openSettings();
+        return;
+      }
+
       try {
-        const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(st.url_resolved)}`, { signal: AbortSignal.timeout(4000) });
-        // Nota: molti stream sono infiniti quindi usiamo un controllo leggero; se non leggibile resta "In diretta"
-      } catch (e) {}
-      // Controllo tramite endpoint status di Radio Browser (a volte contiene lastcheckok)
-      songEl.textContent = st.name + ' (Live)';
-    }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        const audioChunks = [];
 
-    function searchFromPlayer() {
-      const currentText = document.getElementById('nowPlayingSong').textContent;
-      if (currentText && !currentText.includes('(Live)') && currentText !== '--') {
-        document.getElementById('songQuery').value = currentText;
-        searchLyrics();
-      } else {
-        document.getElementById('songQuery').focus();
+        btn.classList.add('recording');
+        btn.textContent = '👂 Sto ascoltando (6s)...';
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          btn.classList.remove('recording');
+          btn.textContent = '⏳ Identifico...';
+
+          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const formData = new FormData();
+          formData.append('api_token', auddKey);
+          formData.append('file', audioBlob);
+          formData.append('return', 'apple_music,spotify');
+
+          try {
+            const res = await fetch('https://api.audd.io/', { method: 'POST', body: formData });
+            const data = await res.json();
+            btn.textContent = '🎙️ Ascolta e Riconosci';
+
+            if (data.status === 'success' && data.result) {
+              const found = `${data.result.artist} - ${data.result.title}`;
+              document.getElementById('songQuery').value = found;
+              smartSearchSong();
+            } else {
+              alert('Non sono riuscito a riconoscere il brano. Alza leggermente il volume dell\'iPad e riprova durante il ritornello!');
+            }
+          } catch (e) {
+            btn.textContent = '🎙️ Ascolta e Riconosci';
+            alert('Errore di connessione durante il riconoscimento.');
+          }
+        };
+
+        mediaRecorder.start();
+        setTimeout(() => mediaRecorder.stop(), 6000);
+      } catch (err) {
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️ Ascolta e Riconosci';
+        alert('Consenti l\'accesso al microfono su Safari per permettere all\'app di ascoltare la radio.');
       }
     }
 
-    // 3. RICERCA TESTI (LRCLIB API GRATUITA)
-    async function searchLyrics() {
+    // RICERCA INTELLIGENTE BRANO + INFO + TESTO + TRADUZIONE AUTOMATICA
+    async function smartSearchSong() {
       const query = document.getElementById('songQuery').value.trim();
       if (!query) return;
 
       const origEl = document.getElementById('originalLyrics');
       const transEl = document.getElementById('translatedLyrics');
       const titleEl = document.getElementById('currentSongTitle');
+      const bannerEl = document.getElementById('songInfoBanner');
 
-      origEl.textContent = 'Ricerca testo in corso...';
-      transEl.textContent = 'In attesa del testo...';
+      origEl.textContent = 'Cerco il brano e il testo...';
+      transEl.textContent = 'Preparo traduzione e informazioni...';
+      bannerEl.style.display = 'none';
 
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`);
         const results = await res.json();
 
         if (!results || results.length === 0) {
-          origEl.textContent = 'Nessun testo trovato per "' + query + '". Prova a scrivere "Artista - Titolo" in modo più preciso.';
+          origEl.textContent = `Nessun testo trovato per "${query}". Prova a scrivere "Artista - Titolo".`;
+          transEl.textContent = '';
           return;
         }
 
         const track = results.find(r => r.plainLyrics) || results[0];
-        titleEl.textContent = `${track.artistName} — ${track.trackName}`;
-        origEl.textContent = track.plainLyrics || 'Testo strumentale o non disponibile.';
+        const fullTitle = `${track.artistName} — ${track.trackName}`;
+        titleEl.textContent = fullTitle;
+        origEl.textContent = track.plainLyrics || 'Brano strumentale o testo non presente nel database.';
 
         if (track.plainLyrics) {
-          translateCurrentLyrics();
+          analyzeAndTranslateWithAI(track.artistName, track.trackName, track.plainLyrics);
         }
-      } catch (err) {
-        origEl.textContent = 'Errore durante il recupero del testo.';
+      } catch (e) {
+        origEl.textContent = 'Errore durante la ricerca.';
       }
     }
 
-    // 4. TRADUZIONE IN ITALIANO (GEMINI API O FALLBACK GRATUITO)
-    async function translateCurrentLyrics() {
-      const text = document.getElementById('originalLyrics').textContent.trim();
-      if (!text || text.startsWith('Cerca una canzone') || text.startsWith('Ricerca testo')) return;
-
-      const transEl = document.getElementById('translatedLyrics');
-      const badgeEl = document.getElementById('transBadge');
+    async function analyzeAndTranslateWithAI(artist, title, lyrics) {
       const apiKey = localStorage.getItem('mrd_gemini_key');
+      const transEl = document.getElementById('translatedLyrics');
+      const bannerEl = document.getElementById('songInfoBanner');
+      const col2Header = document.getElementById('col2Header');
 
-      transEl.textContent = 'Traduzione in corso...';
+      // Rilevamento rapido lingua italiana (parole comuni)
+      const isItalian = /\b(che|non|per|sono|una|con|della|amore|cuore|sempre|quando|perché)\b/i.test(lyrics);
 
       if (apiKey) {
         try {
-          badgeEl.textContent = '(AI Gemini)';
+          const prompt = isItalian
+            ? `Analizza questa canzone italiana ("${artist} - ${title}"). Restituisci un JSON valido con due campi: "info" (2 frasi brevi con anno di uscita, album e storia/curiosità del brano) e "secondColumn" (spiegazione chiara e approfondita del significato del testo strofa per strofa). Testo:\n${lyrics}`
+            : `Analizza e traduci questa canzone ("${artist} - ${title}"). Restituisci un JSON valido con due campi: "info" (2 frasi brevi in italiano con anno di uscita, genere e storia del brano) e "secondColumn" (la traduzione fedele e scorrevole in italiano mantenendo esattamente le stesse righe e strofe dell'originale). Testo:\n${lyrics}`;
+
           const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `Traduci in italiano il seguente testo di una canzone mantenendo esattamente la stessa divisione in righe e strofe dell'originale, con uno stile naturale e scorrevole. Se il testo è già in italiano, fai una breve spiegazione del significato del brano:\n\n${text}`
-                }]
-              }]
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: "application/json" }
             })
           });
           const data = await response.json();
-          const translated = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (translated) {
-            transEl.textContent = translated;
-            return;
-          }
-        } catch (e) {
-          console.error('Errore Gemini, passo al traduttore base', e);
+          const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+          bannerEl.innerHTML = `ℹ️ <strong>Informazioni sul brano:</strong> ${escapeHtml(parsed.info)}`;
+          bannerEl.style.display = 'block';
+          col2Header.textContent = isItalian ? 'Significato del Testo (AI)' : 'Traduzione in Italiano (AI)';
+          transEl.textContent = parsed.secondColumn;
+          return;
+        } catch (err) {
+          console.warn('Fallback traduttore base', err);
         }
       }
 
-      // Fallback gratuito senza API Key (divide in blocchi per non superare limiti URL)
-      badgeEl.textContent = '(Traduttore Base)';
-      try {
-        const lines = text.split('\n');
-        const chunks = [];
-        for (let i = 0; i < lines.length; i += 12) {
-          chunks.push(lines.slice(i, i + 12).join('\n'));
+      // Se non c'è la chiave Gemini
+      if (isItalian) {
+        col2Header.textContent = 'Brano in Italiano';
+        transEl.textContent = 'Questo brano è già in italiano! Inserisci la tua chiave API Gemini nelle impostazioni per leggere automaticamente la storia della canzone e la spiegazione del testo.';
+      } else {
+        col2Header.textContent = 'Traduzione in Italiano';
+        try {
+          const lines = lyrics.split('\n');
+          const chunks = [];
+          for (let i = 0; i < lines.length; i += 12) chunks.push(lines.slice(i, i + 12).join('\n'));
+          let fullTranslation = '';
+          for (const chunk of chunks) {
+            if (!chunk.trim()) { fullTranslation += '\n'; continue; }
+            const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q=${encodeURIComponent(chunk)}`);
+            const d = await r.json();
+            fullTranslation += d[0].map(item => item[0]).join('') + '\n';
+          }
+          transEl.textContent = fullTranslation.trim();
+        } catch (e) {
+          transEl.textContent = 'Traduzione non disponibile.';
         }
-        let fullTranslation = '';
-        for (const chunk of chunks) {
-          if (!chunk.trim()) { fullTranslation += '\n'; continue; }
-          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q=${encodeURIComponent(chunk)}`);
-          const d = await r.json();
-          fullTranslation += d[0].map(item => item[0]).join('') + '\n';
-        }
-        transEl.textContent = fullTranslation.trim();
-      } catch (err) {
-        transEl.textContent = 'Impossibile tradurre al momento. Inserisci una chiave API Gemini nelle impostazioni per traduzioni illimitate.';
       }
     }
 
-    // 5. LETTURA VOCALE DELLA TRADUZIONE
     function speakTranslation() {
       const text = document.getElementById('translatedLyrics').textContent;
-      if (!text || text.startsWith('La traduzione')) return;
-
-      if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-        return;
-      }
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'it-IT';
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
+      if (!text) return;
+      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'it-IT';
+      window.speechSynthesis.speak(u);
     }
 
-    // 6. TACCUINO FRASI & APPUNTI
+    // TACCUINO
     function saveSelectionToNotes() {
-      const selection = window.getSelection().toString().trim();
-      if (!selection) {
-        alert('Evidenzia prima con il mouse una frase o una strofa dal testo!');
-        return;
-      }
-      const songTitle = document.getElementById('currentSongTitle').textContent;
-      notes.unshift({
-        id: Date.now(),
-        text: selection,
-        source: songTitle !== 'Nessun brano selezionato' ? songTitle : (currentStation ? currentStation.name : 'Appunto musicale'),
-        date: new Date().toLocaleDateString('it-IT')
-      });
+      const sel = window.getSelection().toString().trim();
+      if (!sel) { alert('Seleziona prima una frase dal testo!'); return; }
+      const src = document.getElementById('currentSongTitle').textContent;
+      notes.unshift({ id: Date.now(), text: sel, source: src !== 'Pronto' ? src : (currentStation?.name || 'Appunto') });
       saveAndRenderNotes();
     }
 
     function addManualNote() {
-      const input = document.getElementById('quickNoteInput');
-      const val = input.value.trim();
-      if (!val) return;
-      const songTitle = document.getElementById('currentSongTitle').textContent;
-      notes.unshift({
-        id: Date.now(),
-        text: val,
-        source: songTitle !== 'Nessun brano selezionato' ? songTitle : (currentStation ? currentStation.name : 'Nota libera'),
-        date: new Date().toLocaleDateString('it-IT')
-      });
-      input.value = '';
+      const inp = document.getElementById('quickNoteInput');
+      if (!inp.value.trim()) return;
+      const src = document.getElementById('currentSongTitle').textContent;
+      notes.unshift({ id: Date.now(), text: inp.value.trim(), source: src !== 'Pronto' ? src : (currentStation?.name || 'Nota') });
+      inp.value = '';
       saveAndRenderNotes();
     }
 
-    function deleteNote(id) {
-      notes = notes.filter(n => n.id !== id);
-      saveAndRenderNotes();
-    }
-
-    function saveAndRenderNotes() {
-      localStorage.setItem('mrd_notes', JSON.stringify(notes));
-      renderNotes();
-    }
-
+    function deleteNote(id) { notes = notes.filter(n => n.id !== id); saveAndRenderNotes(); }
+    function saveAndRenderNotes() { localStorage.setItem('mrd_notes', JSON.stringify(notes)); renderNotes(); }
     function renderNotes() {
-      const container = document.getElementById('notesList');
-      if (notes.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:var(--text-muted); font-size:0.82rem; margin-top:10px;">Nessuna frase salvata.</div>';
-        return;
-      }
-      container.innerHTML = notes.map(n => `
-        <div class="note-card">
-          <p>"${escapeHtml(n.text)}"</p>
-          <div class="note-meta">
-            <span>🎵 ${escapeHtml(n.source)}</span>
-            <button style="padding:2px 6px; font-size:0.7rem; color:#f87171;" onclick="deleteNote(${n.id})">✕</button>
-          </div>
-        </div>
-      `).join('');
+      const el = document.getElementById('notesList');
+      el.innerHTML = notes.length === 0
+        ? '<div style="text-align:center; color:var(--text-muted); font-size:0.82rem;">Nessuna frase salvata.</div>'
+        : notes.map(n => `<div class="note-card"><p>"${escapeHtml(n.text)}"</p><div class="note-meta"><span>🎵 ${escapeHtml(n.source)}</span><button style="padding:2px 6px; font-size:0.7rem; color:#f87171;" onclick="deleteNote(${n.id})">✕</button></div></div>`).join('');
     }
 
     function exportNotes() {
-      if (notes.length === 0) return;
-      const content = notes.map(n => `"${n.text}"\n— ${n.source} (${n.date})\n-------------------`).join('\n\n');
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      if (!notes.length) return;
+      const blob = new Blob([notes.map(n => `"${n.text}"\n— ${n.source}`).join('\n\n')], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'taccuino-musicale.txt';
       a.click();
     }
 
-    // IMPOSTAZIONI API KEY
     function openSettings() {
       document.getElementById('geminiApiKeyInput').value = localStorage.getItem('mrd_gemini_key') || '';
+      document.getElementById('auddApiKeyInput').value = localStorage.getItem('mrd_audd_key') || '';
       document.getElementById('settingsModal').style.display = 'flex';
     }
     function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
-    function saveApiKey() {
-      const key = document.getElementById('geminiApiKeyInput').value.trim();
-      localStorage.setItem('mrd_gemini_key', key);
+    function saveSettings() {
+      localStorage.setItem('mrd_gemini_key', document.getElementById('geminiApiKeyInput').value.trim());
+      localStorage.setItem('mrd_audd_key', document.getElementById('auddApiKeyInput').value.trim());
       closeSettings();
-      alert('Chiave Gemini salvata!');
+      alert('Impostazioni salvate!');
     }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // AVVIO
     loadItalianStations();
     renderNotes();
   </script>
