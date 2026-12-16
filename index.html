@@ -2,16 +2,17 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music & Radio Desk v5</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Music & Radio Desk v6</title>
   <style>
     :root {
       --bg-grad-1: #0b1120;
       --bg-grad-2: #1e1b4b;
       --bg-grad-3: #0f172a;
       --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(15, 23, 42, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-border: rgba(255, 255, 255, 0.13);
       --accent: #38bdf8;
       --accent-2: #a855f7;
       --gold: #fbbf24;
@@ -35,10 +36,15 @@
       background-size: 200% 200%;
       animation: bgShift 18s ease infinite;
       color: var(--text-main);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      transition: all 0.6s ease;
+      transition: background 0.6s ease;
+    }
+
+    body.ss-locked {
+      overflow: hidden !important;
+      height: 100dvh !important;
     }
 
     @keyframes bgShift {
@@ -53,7 +59,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 22px;
-      background: rgba(10, 15, 28, 0.45);
+      background: rgba(10, 15, 28, 0.5);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--glass-border);
       gap: 12px;
@@ -66,7 +72,6 @@
       gap: 10px;
       font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
     }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
@@ -84,16 +89,16 @@
       padding: 9px 14px;
       border-radius: 12px;
       cursor: pointer;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: all 0.2s;
       backdrop-filter: blur(8px);
       -webkit-tap-highlight-color: transparent;
     }
-    button:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
+    button:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
     button:active { transform: scale(0.98); }
 
     button.btn-glow {
@@ -112,10 +117,10 @@
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    /* HERO SECTION: OROLOGIO + PLAYER PRINCIPALE + RICERCA TESTO UNICA */
+    /* HERO SECTION */
     .hero-grid {
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 300px 1fr;
       gap: 18px;
       padding: 18px 22px 10px;
       max-width: 1450px;
@@ -156,7 +161,6 @@
       font-weight: 500;
     }
 
-    /* PLAYER CARD IN EVIDENZA */
     .player-hero-card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -191,7 +195,7 @@
       background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(168,85,247,0.25));
       border: 1px solid var(--glass-border);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem; flex-shrink: 0; overflow: hidden;
+      font-size: 1.9rem; flex-shrink: 0; overflow: hidden;
     }
     .hero-logo img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -212,7 +216,7 @@
       margin-top: 3px;
     }
 
-    /* EQUALIZZATORE ANIMATO */
+    /* EQUALIZZATORE */
     .eq-bars {
       display: none;
       align-items: flex-end;
@@ -224,7 +228,7 @@
       width: 3px;
       background: var(--green);
       border-radius: 2px;
-      animation: eqAnim 0.8s ease-in-out infinite alternate;
+      animation: eqAnim 0.75s ease-in-out infinite alternate;
     }
     .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
     .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
@@ -234,7 +238,7 @@
     .main-controls {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
@@ -246,7 +250,6 @@
       box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
     }
 
-    /* BARRA UNICA BRANO IN ONDA + RICERCA TESTI */
     .player-bottom-row {
       display: flex;
       align-items: center;
@@ -288,12 +291,12 @@
       flex: 1;
     }
 
-    /* SEZIONE RADIO ITALIANE & PUGLIA */
+    /* SEZIONE RADIO */
     .radio-section {
       max-width: 1450px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 22px 30px;
+      padding: 10px 22px 35px;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -308,20 +311,40 @@
       flex-wrap: wrap;
     }
 
+    .radio-filters-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .search-radio-box {
       display: flex;
       align-items: center;
       gap: 8px;
       background: var(--glass);
       border: 1px solid var(--glass-border);
-      padding: 6px 12px;
-      border-radius: 14px;
-      width: 340px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      width: 270px;
       max-width: 100%;
     }
     .search-radio-box input {
-      background: transparent; border: none; color: #fff; font-size: 0.9rem; outline: none; flex: 1;
+      background: transparent; border: none; color: #fff; font-size: 0.88rem; outline: none; flex: 1;
     }
+
+    select.sort-select {
+      background: var(--glass);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    select.sort-select option { background: #0f172a; color: #fff; }
 
     .genre-pills {
       display: flex;
@@ -335,7 +358,7 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -348,10 +371,10 @@
       box-shadow: 0 3px 12px rgba(56, 189, 248, 0.35);
     }
 
-    /* GRIGLIA CARD RADIO */
+    /* CARD RADIO CON AZIONI MODIFICA / ELIMINA */
     .stations-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 12px;
     }
 
@@ -359,13 +382,12 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       border-radius: 16px;
-      padding: 13px;
+      padding: 12px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       cursor: pointer;
       transition: all 0.2s;
-      position: relative;
     }
     .station-card:hover {
       background: rgba(255, 255, 255, 0.12);
@@ -373,36 +395,50 @@
       border-color: rgba(255, 255, 255, 0.25);
     }
     .station-card.playing {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
       border: 1.5px solid var(--accent);
-      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28);
     }
 
     .st-icon {
       width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.3rem; flex-shrink: 0; overflow: hidden;
+      font-size: 1.35rem; flex-shrink: 0; overflow: hidden;
     }
     .st-icon img { width: 100%; height: 100%; object-fit: cover; }
 
     .st-details { flex: 1; min-width: 0; }
     .st-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .st-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-sub { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .fav-star {
-      background: none; border: none; padding: 4px; font-size: 1.2rem;
-      color: rgba(255,255,255,0.25); box-shadow: none;
+    .st-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
     }
-    .fav-star.active { color: var(--gold); }
+    .icon-mini-btn {
+      background: transparent;
+      border: none;
+      padding: 5px;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      color: var(--text-muted);
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    .icon-mini-btn:hover { background: rgba(255,255,255,0.14); color: #fff; transform: none; }
+    .icon-mini-btn.fav.active { color: var(--gold); }
+    .icon-mini-btn.del:hover { color: var(--red); }
 
-    /* OVERLAY PANNELLO TESTI & TRADUZIONE (A SCOMPARSA) */
+    /* OVERLAY PANNELLO TESTI */
     .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 17, 0.84);
+      background: rgba(5, 8, 17, 0.86);
       backdrop-filter: blur(18px);
-      z-index: 200;
+      z-index: 500;
       display: none;
       flex-direction: column;
       padding: 20px;
@@ -413,11 +449,11 @@
       max-width: 1150px;
       width: 100%;
       margin: auto;
-      background: rgba(20, 27, 45, 0.92);
+      background: rgba(20, 27, 45, 0.94);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -488,22 +524,69 @@
       color: #f1f5f9;
     }
 
-    /* MODALITA' SCREENSAVER A SCHERMO INTERO */
+    /* ============================================================
+       SCREENSAVER A SCHERMO INTERO REALE (100dvh) + ANIMAZIONI
+       ============================================================ */
     .screensaver-overlay {
       position: fixed;
-      inset: 0;
-      z-index: 300;
-      background: radial-gradient(circle at top right, var(--bg-grad-2), var(--bg-grad-1) 60%, #030712);
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 99999;
+      background: #050814;
       display: none;
       flex-direction: column;
       justify-content: space-between;
-      padding: 32px;
+      padding: env(safe-area-inset-top, 24px) 28px env(safe-area-inset-bottom, 28px);
+      overflow: hidden;
+    }
+
+    /* Sfere luminose animate nello screensaver */
+    .ss-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    .ss-orb-1 {
+      width: 420px; height: 420px;
+      background: var(--accent);
+      top: -10%; left: -8%;
+    }
+    .ss-orb-2 {
+      width: 480px; height: 480px;
+      background: var(--accent-2);
+      bottom: -15%; right: -10%;
+      animation-delay: -6s;
+    }
+    .ss-orb-3 {
+      width: 300px; height: 300px;
+      background: var(--green);
+      top: 35%; left: 45%;
+      opacity: 0.22;
+      animation-duration: 22s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(45px, 35px) scale(1.12); }
+      100% { transform: translate(-30px, 55px) scale(0.95); }
+    }
+
+    .ss-top, .ss-center, .ss-bottom-player {
+      position: relative;
+      z-index: 2;
     }
 
     .ss-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding-top: 10px;
     }
 
     .ss-center {
@@ -511,59 +594,113 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
+      gap: 12px;
       margin: auto;
     }
 
     .ss-time {
-      font-size: clamp(4.5rem, 11vw, 8.5rem);
+      font-size: clamp(5rem, 14vw, 10rem);
       font-weight: 800;
       letter-spacing: -0.04em;
-      line-height: 1;
-      background: linear-gradient(135deg, #ffffff 30%, var(--accent));
+      line-height: 0.95;
+      background: linear-gradient(135deg, #ffffff 35%, var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       font-variant-numeric: tabular-nums;
+      filter: drop-shadow(0 10px 30px rgba(56, 189, 248, 0.25));
     }
 
     .ss-date {
-      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
-      color: var(--text-muted);
+      font-size: clamp(1.15rem, 2.5vw, 1.8rem);
+      color: #cbd5e1;
       text-transform: capitalize;
       font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    /* Onda sonora animata centrale nello screensaver */
+    .ss-visualizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      margin-top: 10px;
+    }
+    .ss-visualizer span {
+      width: 5px;
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(to top, var(--accent), var(--accent-2));
+      transition: height 0.2s;
+    }
+    .ss-visualizer.active span {
+      animation: wavePulse 1.1s ease-in-out infinite alternate;
+    }
+    .ss-visualizer.active span:nth-child(1) { animation-delay: 0.0s; }
+    .ss-visualizer.active span:nth-child(2) { animation-delay: 0.15s; }
+    .ss-visualizer.active span:nth-child(3) { animation-delay: 0.3s; }
+    .ss-visualizer.active span:nth-child(4) { animation-delay: 0.45s; }
+    .ss-visualizer.active span:nth-child(5) { animation-delay: 0.2s; }
+    .ss-visualizer.active span:nth-child(6) { animation-delay: 0.35s; }
+    .ss-visualizer.active span:nth-child(7) { animation-delay: 0.1s; }
+    .ss-visualizer.active span:nth-child(8) { animation-delay: 0.25s; }
+    .ss-visualizer.active span:nth-child(9) { animation-delay: 0.4s; }
+
+    @keyframes wavePulse {
+      0% { height: 8px; opacity: 0.5; }
+      100% { height: 34px; opacity: 1; }
     }
 
     .ss-bottom-player {
       background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(20px);
-      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(24px);
+      border-radius: 26px;
       padding: 18px 26px;
-      max-width: 980px;
+      max-width: 820px;
       width: 100%;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 18px;
-      flex-wrap: wrap;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     }
 
-    /* MODAL GENERICO (IMPOSTAZIONI & AGGIUNGI RADIO) */
+    /* MODALI PICCOLI (MODIFICA / AGGIUNGI / IMPOSTAZIONI) */
     .small-modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; z-index: 400; padding: 16px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; z-index: 600; padding: 16px;
     }
     .small-modal {
       background: #141b2d; border: 1px solid var(--glass-border);
-      padding: 22px; border-radius: 20px; width: 440px; max-width: 100%;
+      padding: 22px; border-radius: 20px; width: 450px; max-width: 100%;
       display: flex; flex-direction: column; gap: 10px;
     }
     .small-modal input {
-      width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border);
-      color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem;
+      width: 100%; background: rgba(0,0,0,0.38); border: 1px solid var(--glass-border);
+      color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; outline: none;
     }
-    .small-modal label { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-top: 4px; }
+    .small-modal input:focus { border-color: var(--accent); }
+    .small-modal label { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-top: 2px; }
+
+    .emoji-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .emoji-opt {
+      padding: 6px 9px;
+      font-size: 1.1rem;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .emoji-opt:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); }
 
     @media (max-width: 850px) {
       .hero-grid { grid-template-columns: 1fr; padding: 14px; }
@@ -578,24 +715,22 @@
   <header>
     <div class="brand">
       <div class="brand-icon">📻</div>
-      <div>Music & Radio Desk <span style="font-size:0.75rem; color:var(--accent); font-weight:600;">v5</span></div>
+      <div>Music & Radio Desk <span style="font-size:0.75rem; color:var(--accent); font-weight:600;">v6</span></div>
     </div>
     <div class="top-actions">
       <button class="btn-glow" onclick="openScreensaver()">🖥️ Screensaver</button>
-      <button onclick="openAddStationModal()">➕ Aggiungi Radio</button>
-      <button onclick="openSettings()">⚙️ Chiavi API</button>
+      <button onclick="openStationEditor(null)">➕ Aggiungi Radio</button>
+      <button onclick="openSettings()">⚙️ Impostazioni</button>
     </div>
   </header>
 
   <!-- HERO: OROLOGIO + PLAYER PRINCIPALE -->
   <section class="hero-grid">
-    <!-- OROLOGIO & DATA -->
     <div class="clock-card">
       <div class="clock-time"><span id="clockHM">00:00</span><span class="clock-seconds" id="clockSec">:00</span></div>
       <div class="clock-date" id="clockDate">Mercoledì 16 Dicembre 2026</div>
     </div>
 
-    <!-- PLAYER HERO -->
     <div class="player-hero-card">
       <div class="player-top-row">
         <div class="station-badge-box">
@@ -619,7 +754,6 @@
         </div>
       </div>
 
-      <!-- RIGA UNICA: BRANO IN ONDA + UN SOLO CAMPO PER APRIRE IL PANNELLO TESTI -->
       <div class="player-bottom-row">
         <div class="now-playing-pill">
           <span>🎵 In onda:</span>
@@ -652,16 +786,25 @@
         <span class="pill" onclick="setCategory('chill', 'theme-chill', this)">🌊 Relax / Chill</span>
       </div>
 
-      <div class="search-radio-box">
-        <span>🔎</span>
-        <input type="text" id="radioFilterInput" placeholder="Cerca radio (es. Love FM, Norba, 105...)" oninput="onRadioSearchInput()" />
+      <div class="radio-filters-right">
+        <select class="sort-select" id="sortSelect" onchange="filterStations()">
+          <option value="default">Ordine: Predefinito</option>
+          <option value="az">Ordine: A → Z</option>
+          <option value="za">Ordine: Z → A</option>
+          <option value="favFirst">Ordine: Preferite prima</option>
+        </select>
+
+        <div class="search-radio-box">
+          <span>🔎</span>
+          <input type="text" id="radioFilterInput" placeholder="Cerca radio..." oninput="onRadioSearchInput()" />
+        </div>
       </div>
     </div>
 
     <div class="stations-grid" id="stationsGrid"></div>
   </section>
 
-  <!-- PANNELLO OVERLAY TESTI, INFO & TRADUZIONE (A SCOMPARSA) -->
+  <!-- PANNELLO OVERLAY TESTI & TRADUZIONE -->
   <div class="overlay-backdrop" id="lyricsOverlay">
     <div class="lyrics-modal-box">
       <div class="lyrics-modal-header">
@@ -699,10 +842,14 @@
     </div>
   </div>
 
-  <!-- MODALITA' SCREENSAVER A SCHERMO INTERO -->
+  <!-- SCREENSAVER A SCHERMO INTERO REALE & ANIMATO (SENZA NOME CANZONE) -->
   <div class="screensaver-overlay" id="screensaverOverlay">
+    <div class="ss-orb ss-orb-1"></div>
+    <div class="ss-orb ss-orb-2"></div>
+    <div class="ss-orb ss-orb-3"></div>
+
     <div class="ss-top">
-      <div style="font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px;">
+      <div style="font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; font-size:0.95rem;">
         <span>📻 Music & Radio Desk</span>
       </div>
       <button onclick="closeScreensaver()">✕ Esci da Screensaver</button>
@@ -711,56 +858,81 @@
     <div class="ss-center">
       <div class="ss-time" id="ssClock">00:00</div>
       <div class="ss-date" id="ssDate">Mercoledì 16 Dicembre 2026</div>
+      <div class="ss-visualizer" id="ssVisualizer">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
     </div>
 
     <div class="ss-bottom-player">
       <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
-        <div class="hero-logo" style="width:54px; height:54px;">📻</div>
+        <div class="hero-logo" id="ssLogo" style="width:54px; height:54px;">📻</div>
         <div style="min-width:0;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong id="ssStationName" style="font-size:1.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nessuna radio attiva</strong>
+          <div id="ssStationName" style="font-size:1.25rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nessuna radio attiva</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; font-size:0.84rem; color:var(--accent);">
             <div class="eq-bars" id="ssEq"><span></span><span></span><span></span><span></span></div>
+            <span id="ssStatusText">Pronto all'ascolto</span>
           </div>
-          <div id="ssLiveTrack" style="font-size:0.92rem; color:var(--gold); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">In attesa della radio...</div>
         </div>
       </div>
 
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:12px;">
         <button class="big-play-btn" id="ssPlayBtn" onclick="togglePlay()">▶</button>
-        <button class="btn-green" id="ssLyricsBtn" style="display:none;" onclick="openLyricsForLiveSong()">📄 Testo & Traduzione</button>
-        <button onclick="openLyricsPanelWithQuery()">🔍 Cerca Testo</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CHIAVI API -->
+  <!-- MODAL MODIFICA / AGGIUNGI RADIO -->
+  <div class="small-modal-backdrop" id="stationEditorModal">
+    <div class="small-modal">
+      <h3 id="editorModalTitle">➕ Aggiungi Radio</h3>
+      <input type="hidden" id="editStationId" />
+
+      <label>Nome della Radio</label>
+      <input type="text" id="editStName" placeholder="Es. Love FM" />
+
+      <label>Link Streaming (HTTPS / MP3 / AAC / M3U8)</label>
+      <input type="text" id="editStUrl" placeholder="https://..." />
+
+      <label>Icona (scegli un'emoji oppure incolla URL immagine logo)</label>
+      <input type="text" id="editStIcon" placeholder="📻 oppure https://.../logo.png" />
+      <div class="emoji-picker-row">
+        <span class="emoji-opt" onclick="pickEmoji('📻')">📻</span>
+        <span class="emoji-opt" onclick="pickEmoji('❤️')">❤️</span>
+        <span class="emoji-opt" onclick="pickEmoji('🐬')">🐬</span>
+        <span class="emoji-opt" onclick="pickEmoji('☀️')">☀️</span>
+        <span class="emoji-opt" onclick="pickEmoji('🎧')">🎧</span>
+        <span class="emoji-opt" onclick="pickEmoji('🕺')">🕺</span>
+        <span class="emoji-opt" onclick="pickEmoji('🎸')">🎸</span>
+        <span class="emoji-opt" onclick="pickEmoji('🌊')">🌊</span>
+        <span class="emoji-opt" onclick="pickEmoji('🔥')">🔥</span>
+        <span class="emoji-opt" onclick="pickEmoji('⭐')">⭐</span>
+        <span class="emoji-opt" onclick="pickEmoji('🇮🇹')">🇮🇹</span>
+        <span class="emoji-opt" onclick="pickEmoji('🎶')">🎶</span>
+      </div>
+
+      <label>Tag / Genere (es. puglia, dance, 90s, 80s, italian, chill)</label>
+      <input type="text" id="editStTags" placeholder="puglia locali pop" />
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button onclick="document.getElementById('stationEditorModal').style.display='none'">Annulla</button>
+        <button class="btn-glow" onclick="saveStationEdit()">Salva Radio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL IMPOSTAZIONI -->
   <div class="small-modal-backdrop" id="settingsModal">
     <div class="small-modal">
-      <h3>⚙️ Chiavi API (AI & Shazam)</h3>
+      <h3>⚙️ Impostazioni & Chiavi API</h3>
       <label>1. Chiave Google Gemini (Traduzioni & Info Brano)</label>
       <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
       <label>2. Chiave AudD.io (Riconoscimento dal microfono)</label>
       <input type="password" id="auddKeyInput" placeholder="Token AudD.io..." />
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+      <hr style="border-color:var(--glass-border); margin:6px 0;" />
+      <button style="color:var(--red); border-color:rgba(244,63,94,0.4); justify-content:center;" onclick="resetAllStations()">↺ Ripristina elenco radio originale</button>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
         <button onclick="document.getElementById('settingsModal').style.display='none'">Chiudi</button>
         <button class="btn-glow" onclick="saveSettings()">Salva</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL AGGIUNGI RADIO MANUALE -->
-  <div class="small-modal-backdrop" id="addStationModal">
-    <div class="small-modal">
-      <h3>➕ Aggiungi una Radio</h3>
-      <label>Nome della Radio</label>
-      <input type="text" id="newStName" placeholder="Es. Radio Manfredonia Centro" />
-      <label>Link Streaming Audio (HTTPS / MP3 / AAC / M3U8)</label>
-      <input type="text" id="newStUrl" placeholder="https://..." />
-      <label>Categoria</label>
-      <input type="text" id="newStTag" value="puglia locali" placeholder="es. puglia, dance, 90s, italian" />
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-        <button onclick="document.getElementById('addStationModal').style.display='none'">Annulla</button>
-        <button class="btn-glow" onclick="saveCustomStation()">Salva Radio</button>
       </div>
     </div>
   </div>
@@ -768,9 +940,7 @@
   <audio id="audioPlayer" playsinline></audio>
 
   <script>
-    // DATABASE CURATO: PUGLIA & LOCALI + BIG ITALIANI VERIFICATI
-    const CURATED_STATIONS = [
-      // PUGLIA & LOCALI (inclusi flussi diretti per Manfredonia / Foggia / Puglia)
+    const DEFAULT_STATIONS = [
       { id: 'pug-rmc-manfredonia', name: 'Radio Manfredonia Centro', url: 'https://stream.zeno.fm/0r0xa792kwzuv', fallbackUrls: ['https://s3.mediastreaming.it:9000/stream', 'https://nr9.newradio.it:19366/stream'], tags: 'puglia locali manfredonia foggia', icon: '🐬' },
       { id: 'pug-lovefm', name: 'Love FM', url: 'https://ice02.fluidstream.net/lovefm.mp3', fallbackUrls: ['https://lovefm.fluidstream.eu/lovefm.mp3', 'https://stream1.xdevel.com/audio0s975363-112/stream/icecast.audio'], tags: 'puglia locali pop love hits bari', icon: '❤️' },
       { id: 'pug-radionorba', name: 'Radio Norba', url: 'https://stream5.xdevel.com/audio0s975743-286/stream/icecast.audio', fallbackUrls: ['https://icy.unitedradio.it/RadioNorba.mp3'], tags: 'puglia locali pop italian hits', icon: '☀️' },
@@ -779,8 +949,6 @@
       { id: 'pug-selene', name: 'Radio Selene', url: 'https://stream3.xdevel.com/audio0s975447-147/stream/icecast.audio', tags: 'puglia locali italian hits', icon: '🌙' },
       { id: 'pug-ciccioriccio', name: 'Ciccio Riccio', url: 'https://stream3.xdevel.com/audio0s975355-104/stream/icecast.audio', tags: 'puglia locali dance pop hits', icon: '🔥' },
       { id: 'pug-radiopuglia', name: 'Radio Puglia', url: 'https://stream1.xdevel.com/audio0s975405-128/stream/icecast.audio', tags: 'puglia locali italian', icon: '🌊' },
-
-      // NAZIONALI & TEMATICHE VERIFICATE
       { id: 'nat-rtl', name: 'RTL 102.5', url: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'pop hits italian', icon: '📻' },
       { id: 'nat-rds', name: 'RDS 100% Grandi Successi', url: 'https://icstream.rds.radio/rds', tags: 'pop hits italian', icon: '💎' },
       { id: 'nat-105', name: 'Radio 105', url: 'https://icecast.unitedradio.it/Radio105.mp3', tags: 'pop hiphop dance', icon: '🚀' },
@@ -801,20 +969,27 @@
       { id: 'nat-rai2', name: 'Rai Radio 2', url: 'https://icestreaming.rai.it/2.mp3', tags: 'pop italian', icon: '🎙️' }
     ];
 
-    let customStations = JSON.parse(localStorage.getItem('mrd_custom_stations') || '[]');
-    let apiStations = [];
-    let allStations = [...customStations, ...CURATED_STATIONS];
+    // PERSISTENZA COMPLETA DELLE RADIO (MODIFICHE, AGGIUNTE, ELIMINAZIONI)
+    let savedStations = JSON.parse(localStorage.getItem('mrd_stations_v6') || 'null');
+    let deletedIds = JSON.parse(localStorage.getItem('mrd_deleted_ids') || '[]');
     let favorites = JSON.parse(localStorage.getItem('mrd_favorites') || '[]');
+    let apiStations = [];
+    let allStations = [];
     let currentCategory = 'all';
     let currentStation = null;
     let detectedLiveSong = '';
     let metaTimer = null;
     let liveSearchTimeout = null;
 
+    if (!savedStations) {
+      savedStations = [...DEFAULT_STATIONS];
+      localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
+    }
+
     const audio = document.getElementById('audioPlayer');
     audio.volume = 0.85;
 
-    // 1. OROLOGIO & DATA IN TEMPO REALE (HERO + SCREENSAVER)
+    // 1. OROLOGIO & DATA
     function updateClock() {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -832,11 +1007,11 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // 2. CARICAMENTO RADIO ITALIANE DA RADIO BROWSER API (SOLO HTTPS VERIFICATE)
+    // 2. CARICAMENTO RADIO DA API + MERGE CON LE RADIO SALVATE
     async function loadApiStations() {
       rebuildStationList();
       try {
-        const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IT?limit=350&order=clickcount&reverse=true&hidebroken=true');
+        const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IT?limit=300&order=clickcount&reverse=true&hidebroken=true');
         const data = await res.json();
         apiStations = data
           .filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && s.lastcheckok === 1)
@@ -845,16 +1020,15 @@
             name: s.name.trim(),
             url: s.url_resolved,
             tags: (s.tags || '') + ' ' + (s.state || ''),
-            favicon: s.favicon,
-            icon: '📻'
+            icon: s.favicon || '📻'
           }))
-          .filter(s => !CURATED_STATIONS.some(c => c.name.toLowerCase() === s.name.toLowerCase()));
+          .filter(s => !deletedIds.includes(s.id) && !savedStations.some(c => c.id === s.id || c.name.toLowerCase() === s.name.toLowerCase()));
         rebuildStationList();
       } catch (e) {}
     }
 
     function rebuildStationList() {
-      allStations = [...customStations, ...CURATED_STATIONS, ...apiStations];
+      allStations = [...savedStations, ...apiStations].filter(s => !deletedIds.includes(s.id));
       document.getElementById('countAll').textContent = allStations.length;
       filterStations();
     }
@@ -867,7 +1041,6 @@
       filterStations();
     }
 
-    // RICERCA RADIO CON QUERY LIVE SU RADIO BROWSER SE NON TROVATA IN LISTA
     function onRadioSearchInput() {
       filterStations();
       const q = document.getElementById('radioFilterInput').value.trim();
@@ -882,14 +1055,13 @@
         const res = await fetch(`https://de1.api.radio-browser.info/json/stations/byname/${encodeURIComponent(query)}?limit=25&hidebroken=true`);
         const data = await res.json();
         const extra = data
-          .filter(s => s.url_resolved && s.url_resolved.startsWith('https://'))
+          .filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && !deletedIds.includes(s.stationuuid))
           .map(s => ({
             id: s.stationuuid,
             name: s.name.trim(),
             url: s.url_resolved,
             tags: (s.tags || 'Italia') + ' ' + (s.state || ''),
-            favicon: s.favicon,
-            icon: '📻'
+            icon: s.favicon || '📻'
           }))
           .filter(s => !allStations.some(existing => existing.url === s.url));
 
@@ -902,7 +1074,9 @@
 
     function filterStations() {
       const q = document.getElementById('radioFilterInput').value.toLowerCase().trim();
-      const filtered = allStations.filter(st => {
+      const sortMode = document.getElementById('sortSelect').value;
+
+      let filtered = allStations.filter(st => {
         const combined = ((st.name || '') + ' ' + (st.tags || '')).toLowerCase();
         if (q && !combined.includes(q)) return false;
 
@@ -917,50 +1091,159 @@
         return true;
       });
 
+      if (sortMode === 'az') {
+        filtered.sort((a, b) => a.name.localeCompare(b.name, 'it'));
+      } else if (sortMode === 'za') {
+        filtered.sort((a, b) => b.name.localeCompare(a.name, 'it'));
+      } else if (sortMode === 'favFirst') {
+        filtered.sort((a, b) => (favorites.includes(b.id) ? 1 : 0) - (favorites.includes(a.id) ? 1 : 0));
+      }
+
       renderStations(filtered);
+    }
+
+    function renderIconHtml(iconVal) {
+      if (!iconVal) return '📻';
+      if (iconVal.startsWith('http://') || iconVal.startsWith('https://')) {
+        return `<img src="${escapeHtml(iconVal)}" onerror="this.parentElement.textContent='📻'" />`;
+      }
+      return escapeHtml(iconVal);
     }
 
     function renderStations(list) {
       const grid = document.getElementById('stationsGrid');
       if (list.length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Nessuna radio trovata. Puoi aggiungerla manualmente con il tasto <b>➕ Aggiungi Radio</b> in alto!</div>';
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Nessuna radio trovata. Clicca <b>➕ Aggiungi Radio</b> in alto per inserirne una!</div>';
         return;
       }
 
-      grid.innerHTML = list.slice(0, 140).map(st => {
+      grid.innerHTML = list.slice(0, 150).map(st => {
         const isFav = favorites.includes(st.id);
         const isPlaying = currentStation && currentStation.id === st.id;
-        const iconHtml = st.favicon
-          ? `<img src="${st.favicon}" onerror="this.parentElement.textContent='${st.icon || '📻'}'" />`
-          : (st.icon || '📻');
-
         return `
           <div class="station-card ${isPlaying ? 'playing' : ''}" onclick="playStation('${st.id}')">
-            <div class="st-icon">${iconHtml}</div>
+            <div class="st-icon">${renderIconHtml(st.icon)}</div>
             <div class="st-details">
               <div class="st-name">${escapeHtml(st.name)}</div>
               <div class="st-sub">${escapeHtml(st.tags || 'Radio Italia')}</div>
             </div>
-            <button class="fav-star ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav('${st.id}')">★</button>
+            <div class="st-actions">
+              <button class="icon-mini-btn fav ${isFav ? 'active' : ''}" title="Preferita" onclick="event.stopPropagation(); toggleFav('${st.id}')">★</button>
+              <button class="icon-mini-btn" title="Modifica radio" onclick="event.stopPropagation(); openStationEditor('${st.id}')">✏️</button>
+              <button class="icon-mini-btn del" title="Elimina radio" onclick="event.stopPropagation(); deleteStation('${st.id}')">🗑️</button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
+    // 3. GESTIONE COMPLETA RADIO: AGGIUNGI / MODIFICA / ELIMINA / PREFERITI
     function toggleFav(id) {
       favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
       localStorage.setItem('mrd_favorites', JSON.stringify(favorites));
       filterStations();
     }
 
-    // 3. RIPRODUZIONE CON FALLBACK AUTOMATICO SE UN FLUSSO NON PARTE
+    function openStationEditor(id) {
+      const modal = document.getElementById('stationEditorModal');
+      if (!id) {
+        document.getElementById('editorModalTitle').textContent = '➕ Aggiungi Nuova Radio';
+        document.getElementById('editStationId').value = '';
+        document.getElementById('editStName').value = '';
+        document.getElementById('editStUrl').value = '';
+        document.getElementById('editStIcon').value = '📻';
+        document.getElementById('editStTags').value = 'puglia locali';
+      } else {
+        const st = allStations.find(s => s.id === id);
+        if (!st) return;
+        document.getElementById('editorModalTitle').textContent = '✏️ Modifica Radio';
+        document.getElementById('editStationId').value = st.id;
+        document.getElementById('editStName').value = st.name;
+        document.getElementById('editStUrl').value = st.url;
+        document.getElementById('editStIcon').value = st.icon || '📻';
+        document.getElementById('editStTags').value = st.tags || '';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function pickEmoji(em) {
+      document.getElementById('editStIcon').value = em;
+    }
+
+    function saveStationEdit() {
+      const id = document.getElementById('editStationId').value;
+      const name = document.getElementById('editStName').value.trim();
+      const url = document.getElementById('editStUrl').value.trim();
+      const icon = document.getElementById('editStIcon').value.trim() || '📻';
+      const tags = document.getElementById('editStTags').value.trim();
+
+      if (!name || !url) {
+        alert('Inserisci almeno il nome della radio e il link streaming!');
+        return;
+      }
+
+      if (!id) {
+        // Nuova radio
+        const newSt = { id: 'custom-' + Date.now(), name, url, icon, tags };
+        savedStations.unshift(newSt);
+      } else {
+        // Modifica radio esistente (se era da API esterna, la promuove in savedStations)
+        const idx = savedStations.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          savedStations[idx] = { ...savedStations[idx], name, url, icon, tags, fallbackUrls: [] };
+        } else {
+          savedStations.unshift({ id, name, url, icon, tags });
+          apiStations = apiStations.filter(s => s.id !== id);
+        }
+
+        if (currentStation && currentStation.id === id) {
+          currentStation = { ...currentStation, name, url, icon, tags };
+          updatePlayerUI(name, document.getElementById('heroStatus').textContent, !audio.paused, currentStation);
+        }
+      }
+
+      localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
+      document.getElementById('stationEditorModal').style.display = 'none';
+      rebuildStationList();
+    }
+
+    function deleteStation(id) {
+      const st = allStations.find(s => s.id === id);
+      if (!st) return;
+      if (!confirm(`Vuoi eliminare "${st.name}" dall'elenco?`)) return;
+
+      savedStations = savedStations.filter(s => s.id !== id);
+      apiStations = apiStations.filter(s => s.id !== id);
+      deletedIds.push(id);
+      localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
+      localStorage.setItem('mrd_deleted_ids', JSON.stringify(deletedIds));
+
+      if (currentStation && currentStation.id === id) {
+        audio.pause();
+        currentStation = null;
+        updatePlayerUI('Scegli una radio', 'Pronto all\'ascolto', false, null);
+      }
+      rebuildStationList();
+    }
+
+    function resetAllStations() {
+      if (!confirm('Vuoi ripristinare tutte le radio predefinite originali?')) return;
+      savedStations = [...DEFAULT_STATIONS];
+      deletedIds = [];
+      localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
+      localStorage.setItem('mrd_deleted_ids', JSON.stringify(deletedIds));
+      document.getElementById('settingsModal').style.display = 'none';
+      loadApiStations();
+    }
+
+    // 4. PLAYER AUDIO
     async function playStation(id) {
       const st = allStations.find(s => s.id === id);
       if (!st) return;
 
       currentStation = st;
       detectedLiveSong = '';
-      updatePlayerUI(st.name, '⏳ Connessione in corso...', false, st);
+      updatePlayerUI(st.name, '⏳ Connessione...', false, st);
       updateLiveTrackUI('Cerco brano in onda...', false);
       filterStations();
 
@@ -976,9 +1259,7 @@
           connected = true;
           st.activeUrl = streamUrl;
           break;
-        } catch (err) {
-          console.warn('Flusso fallito, provo alternativa...', streamUrl);
-        }
+        } catch (err) {}
       }
 
       if (connected) {
@@ -987,7 +1268,7 @@
         if (metaTimer) clearInterval(metaTimer);
         metaTimer = setInterval(fetchLiveRadioMetadata, 15000);
       } else {
-        updatePlayerUI(st.name, '⚠️ Flusso non raggiungibile al momento', false, st);
+        updatePlayerUI(st.name, '⚠️ Flusso non raggiungibile (clicca ✏️ per cambiare link)', false, st);
         updateLiveTrackUI('Radio offline o flusso bloccato', false);
       }
     }
@@ -1002,9 +1283,7 @@
       }
     }
 
-    function setVolume(val) {
-      audio.volume = val;
-    }
+    function setVolume(val) { audio.volume = val; }
 
     function updatePlayerUI(name, status, playing, st) {
       document.getElementById('heroStationName').textContent = name;
@@ -1012,25 +1291,24 @@
       document.getElementById('heroPlayBtn').textContent = playing ? '⏸' : '▶';
       document.getElementById('heroEq').classList.toggle('active', playing);
 
-      const logoEl = document.getElementById('heroLogo');
-      logoEl.innerHTML = (st && st.favicon)
-        ? `<img src="${st.favicon}" onerror="this.parentElement.textContent='${st.icon || '📻'}'" />`
-        : (st?.icon || '📻');
+      const iconHtml = renderIconHtml(st?.icon || '📻');
+      document.getElementById('heroLogo').innerHTML = iconHtml;
+      document.getElementById('ssLogo').innerHTML = iconHtml;
 
-      // Aggiorna anche Screensaver
+      // Aggiorna Screensaver
       document.getElementById('ssStationName').textContent = name;
+      document.getElementById('ssStatusText').textContent = playing ? 'In diretta' : status;
       document.getElementById('ssPlayBtn').textContent = playing ? '⏸' : '▶';
       document.getElementById('ssEq').classList.toggle('active', playing);
+      document.getElementById('ssVisualizer').classList.toggle('active', playing);
     }
 
     function updateLiveTrackUI(text, hasSong) {
       document.getElementById('liveTrackText').textContent = text;
-      document.getElementById('ssLiveTrack').textContent = text;
       document.getElementById('openLiveLyricsBtn').style.display = hasSong ? 'inline-flex' : 'none';
-      document.getElementById('ssLyricsBtn').style.display = hasSong ? 'inline-flex' : 'none';
     }
 
-    // 4. LETTURA METADATI LIVE
+    // 5. METADATI & TESTI
     async function fetchLiveRadioMetadata(manual = false) {
       if (!currentStation) return;
       if (manual) updateLiveTrackUI('Aggiorno titolo...', false);
@@ -1052,12 +1330,11 @@
       }
     }
 
-    // 5. RICONOSCIMENTO MICROFONO (FIX IPAD)
     async function recognizeFromMic() {
       const auddKey = localStorage.getItem('mrd_audd_key');
       const btn = document.getElementById('heroMicBtn');
       if (!auddKey) {
-        alert('Inserisci prima il token AudD.io nelle ⚙️ Chiavi API in alto a destra.');
+        alert('Inserisci prima il token AudD.io nelle ⚙️ Impostazioni.');
         openSettings();
         return;
       }
@@ -1093,7 +1370,7 @@
               updateLiveTrackUI(found, true);
               openLyricsForLiveSong();
             } else {
-              alert('Brano non riconosciuto: usa il tasto 🔄 accanto al titolo in onda oppure cerca 3 parole del testo.');
+              alert('Brano non riconosciuto.');
             }
           } catch (e) { btn.textContent = '🎙️ Riconosci'; }
         };
@@ -1103,11 +1380,9 @@
       } catch (err) {
         btn.classList.remove('recording');
         btn.textContent = '🎙️ Riconosci';
-        alert('Consenti il microfono nel browser.');
       }
     }
 
-    // 6. PANNELLO TESTI A SCOMPARSA + PULIZIA TITOLO + TRADUZIONE
     function openLyricsForLiveSong() {
       if (!detectedLiveSong) return;
       document.getElementById('modalSongInput').value = detectedLiveSong;
@@ -1162,7 +1437,6 @@
       let title = cleaned;
       let lyrics = '';
 
-      // 1. LRCLIB
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleaned)}`);
         const list = await res.json();
@@ -1174,7 +1448,6 @@
         }
       } catch (e) {}
 
-      // 2. Lyrics.ovh
       if (!lyrics && cleaned.includes('-')) {
         try {
           const [a, ...t] = cleaned.split('-');
@@ -1186,7 +1459,6 @@
         } catch (e) {}
       }
 
-      // 3. Gemini AI fallback per testi non trovati nei database
       const apiKey = localStorage.getItem('mrd_gemini_key');
       if (!lyrics && apiKey) {
         try {
@@ -1204,7 +1476,7 @@
       }
 
       if (!lyrics) {
-        origEl.textContent = `Testo non trovato per "${cleaned}". Prova a scrivere solo il titolo o inserisci la chiave API Gemini nelle impostazioni.`;
+        origEl.textContent = `Testo non trovato per "${cleaned}".`;
         transEl.textContent = '';
         return;
       }
@@ -1277,23 +1549,24 @@
       window.speechSynthesis.speak(u);
     }
 
-    // 7. SCREENSAVER A SCHERMO INTERO
+    // 6. SCREENSAVER A SCHERMO INTERO REALE
     function openScreensaver() {
-      const el = document.getElementById('screensaverOverlay');
-      el.style.display = 'flex';
+      document.body.classList.add('ss-locked');
+      document.getElementById('screensaverOverlay').style.display = 'flex';
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     }
 
     function closeScreensaver() {
+      document.body.classList.remove('ss-locked');
       document.getElementById('screensaverOverlay').style.display = 'none';
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
     }
 
-    // 8. IMPOSTAZIONI & AGGIUNGI RADIO
+    // 7. IMPOSTAZIONI
     function openSettings() {
       document.getElementById('geminiKeyInput').value = localStorage.getItem('mrd_gemini_key') || '';
       document.getElementById('auddKeyInput').value = localStorage.getItem('mrd_audd_key') || '';
@@ -1303,27 +1576,7 @@
       localStorage.setItem('mrd_gemini_key', document.getElementById('geminiKeyInput').value.trim());
       localStorage.setItem('mrd_audd_key', document.getElementById('auddKeyInput').value.trim());
       document.getElementById('settingsModal').style.display = 'none';
-      alert('Chiavi salvate!');
-    }
-
-    function openAddStationModal() {
-      document.getElementById('addStationModal').style.display = 'flex';
-    }
-    function saveCustomStation() {
-      const name = document.getElementById('newStName').value.trim();
-      const url = document.getElementById('newStUrl').value.trim();
-      const tags = document.getElementById('newStTag').value.trim() || 'puglia locali';
-      if (!name || !url) { alert('Inserisci nome e link streaming!'); return; }
-
-      const newSt = { id: 'custom-' + Date.now(), name, url, tags, icon: '⭐' };
-      customStations.unshift(newSt);
-      favorites.push(newSt.id);
-      localStorage.setItem('mrd_custom_stations', JSON.stringify(customStations));
-      localStorage.setItem('mrd_favorites', JSON.stringify(favorites));
-      document.getElementById('addStationModal').style.display = 'none';
-      document.getElementById('newStName').value = '';
-      document.getElementById('newStUrl').value = '';
-      rebuildStationList();
+      alert('Impostazioni salvate!');
     }
 
     function escapeHtml(str) {
