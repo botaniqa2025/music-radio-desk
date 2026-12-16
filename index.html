@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music & Radio Desk v2</title>
+  <title>Music & Radio Desk v3</title>
   <style>
     :root {
       --bg-dark: #0f1117;
@@ -13,12 +13,12 @@
       --accent: #38bdf8;
       --accent-hover: #0284c7;
       --gold: #fbbf24;
-      --green: #34d399;
+      --green: #10b981;
       --red: #f87171;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
       --border: #2e3446;
-      --player-height: 92px;
+      --player-height: 98px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -33,7 +33,7 @@
     }
 
     header {
-      height: 54px;
+      height: 52px;
       background-color: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -44,7 +44,7 @@
     }
 
     .logo {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -65,19 +65,19 @@
     }
     button:hover { background: var(--bg-hover); }
     button.primary { background: var(--accent); color: #0f172a; font-weight: 600; border: none; }
+    button.green-btn { background: var(--green); color: #06281e; font-weight: 700; border: none; }
     button.shazam-btn { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; font-weight: 600; border: none; }
-    button.recording { background: var(--red); color: #fff; animation: pulse 1.2s infinite; }
+    button.recording { background: var(--red); color: #fff; animation: pulse 1.1s infinite; }
 
     @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.6; }
-      100% { opacity: 1; }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: 330px 1fr 300px;
-      height: calc(100vh - 54px - var(--player-height));
+      grid-template-columns: 320px 1fr 290px;
+      height: calc(100vh - 52px - var(--player-height));
       overflow: hidden;
     }
 
@@ -91,16 +91,15 @@
     .panel:last-child { border-right: none; }
 
     .panel-header {
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* RADIO */
     .radio-controls { padding: 10px 12px; border-bottom: 1px solid var(--border); }
     input[type="text"], input[type="password"], textarea {
       width: 100%;
@@ -122,7 +121,7 @@
     }
 
     .pill {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       padding: 4px 9px;
       border-radius: 20px;
       background: var(--bg-card);
@@ -178,7 +177,7 @@
     }
     .fav-btn.active { color: var(--gold); }
 
-    /* TESTI & INFO */
+    /* TESTI */
     .lyrics-panel { background: var(--bg-dark); }
     .lyrics-search-bar {
       display: flex;
@@ -190,11 +189,11 @@
 
     .song-info-banner {
       padding: 10px 14px;
-      background: rgba(56, 189, 248, 0.08);
+      background: rgba(56, 189, 248, 0.1);
       border-bottom: 1px solid var(--border);
       font-size: 0.84rem;
       line-height: 1.45;
-      color: #cbd5e1;
+      color: #e2e8f0;
       display: none;
     }
 
@@ -203,7 +202,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 9px 14px;
-      background: rgba(24, 27, 36, 0.7);
+      background: rgba(24, 27, 36, 0.75);
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
       gap: 8px;
@@ -279,27 +278,47 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      width: 240px;
-      min-width: 160px;
+      width: 220px;
+      min-width: 150px;
     }
     .now-playing-station img { width: 46px; height: 46px; border-radius: 8px; background: var(--bg-card); object-fit: cover; }
 
     .player-center {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
       flex: 1;
-      justify-content: center;
+      min-width: 0;
+    }
+
+    .player-buttons-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .live-metadata-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      max-width: 100%;
     }
 
     .play-btn-circle {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: var(--accent);
       color: #0f172a;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -322,8 +341,8 @@
 
     @media (max-width: 950px) {
       body { height: auto; overflow: auto; }
-      .workspace { grid-template-columns: 1fr; height: auto; padding-bottom: 100px; }
-      .panel { height: 430px; border-right: none; border-bottom: 1px solid var(--border); }
+      .workspace { grid-template-columns: 1fr; height: auto; padding-bottom: 120px; }
+      .panel { height: 420px; border-right: none; border-bottom: 1px solid var(--border); }
       .lyrics-panel { height: auto; min-height: 500px; }
       .lyrics-grid { grid-template-columns: 1fr; }
       .player-bar { position: fixed; bottom: 0; left: 0; right: 0; height: auto; padding: 10px 12px; z-index: 50; }
@@ -333,22 +352,22 @@
 <body>
 
   <header>
-    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--green);">v2 iPad Ready</span></div>
+    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--green);">v3 Live Metadata</span></div>
     <div style="display:flex; gap:8px;">
-      <button onclick="openSettings()">⚙️ Chiavi API (Shazam & AI)</button>
+      <button onclick="openSettings()">⚙️ Chiavi API</button>
     </div>
   </header>
 
   <div class="workspace">
 
-    <!-- COLONNA 1: RADIO ITALIANE -->
+    <!-- COLONNA 1: RADIO -->
     <section class="panel">
       <div class="panel-header">
         <span>🇮🇹 Radio Italiane (<span id="stationCount">0</span>)</span>
         <button style="padding:3px 8px; font-size:0.75rem;" onclick="loadItalianStations()">↻</button>
       </div>
       <div class="radio-controls">
-        <input type="text" id="radioSearch" placeholder="Cerca radio (es. Rai, Deejay, RDS, Dance...)" oninput="filterStations()" />
+        <input type="text" id="radioSearch" placeholder="Cerca radio (es. 105, Deejay, RDS, Dance...)" oninput="filterStations()" />
         <div class="genre-pills">
           <span class="pill active" onclick="setGenreFilter('all', this)">Tutte</span>
           <span class="pill" onclick="setGenreFilter('top', this)">🔥 Top Verificate</span>
@@ -364,10 +383,10 @@
       <div class="station-list" id="stationList"></div>
     </section>
 
-    <!-- COLONNA 2: TESTI, INFO & TRADUZIONE -->
+    <!-- COLONNA 2: TESTI & TRADUZIONE -->
     <section class="panel lyrics-panel">
       <div class="lyrics-search-bar">
-        <input type="text" id="songQuery" placeholder="Titolo canzone o qualche parola che senti in radio..." onkeydown="if(event.key==='Enter') smartSearchSong()" />
+        <input type="text" id="songQuery" placeholder="Titolo canzone o qualche parola che senti..." onkeydown="if(event.key==='Enter') smartSearchSong()" />
         <button class="primary" onclick="smartSearchSong()">🔍 Trova</button>
       </div>
 
@@ -384,11 +403,11 @@
       <div class="lyrics-grid">
         <div class="lyrics-col">
           <h4 id="col1Header">Testo Originale</h4>
-          <div class="lyrics-text" id="originalLyrics">Scegli una radio a sinistra: ora i flussi HTTPS partono subito su Safari/iPad!<br><br>Quando senti una canzone che ti piace:<br>• Premi <b>🎙️ Ascolta e Riconosci</b> in basso per identificarla al volo.<br>• Oppure scrivi nella barra qui sopra anche solo <b>una frase del ritornello</b> che stai sentendo in radio!</div>
+          <div class="lyrics-text" id="originalLyrics">Avvia una radio a sinistra: nella barra in basso leggerai in automatico il titolo del brano in onda (per tutte le radio che trasmettono i metadati) e potrai aprire subito testo e traduzione con un clic!</div>
         </div>
         <div class="lyrics-col">
           <h4 id="col2Header">Traduzione / Significato</h4>
-          <div class="lyrics-text" id="translatedLyrics" style="color:#cbd5e1;">Qui apparirà la traduzione in italiano (se il brano è straniero) oppure il significato e la storia della canzone (se il brano è già in italiano).</div>
+          <div class="lyrics-text" id="translatedLyrics" style="color:#cbd5e1;">Qui apparirà la traduzione riga per riga in italiano (se straniera) oppure il significato e la storia del brano (se italiana).</div>
         </div>
       </div>
     </section>
@@ -419,28 +438,33 @@
     </div>
 
     <div class="player-center">
-      <button class="play-btn-circle" id="playPauseBtn" onclick="togglePlay()">▶</button>
-      <button class="shazam-btn" id="shazamBtn" onclick="recognizeFromMic()">🎙️ Ascolta e Riconosci</button>
+      <div class="player-buttons-row">
+        <button class="play-btn-circle" id="playPauseBtn" onclick="togglePlay()">▶</button>
+        <button class="shazam-btn" id="shazamBtn" onclick="recognizeFromMic()">🎙️ Ascolta dal Mic</button>
+        <button onclick="fetchLiveRadioMetadata(true)" title="Aggiorna titolo brano in onda">🔄 Leggi Titolo Radio</button>
+      </div>
+      <div class="live-metadata-pill">
+        <span>🎵 In onda:</span>
+        <strong id="liveTrackDisplay" style="color:var(--gold); max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">In attesa della radio...</strong>
+        <button class="green-btn" id="loadLiveLyricsBtn" style="padding:3px 9px; font-size:0.74rem; display:none;" onclick="openDetectedSongLyrics()">📄 Testo & Traduzione</button>
+      </div>
     </div>
 
     <div style="display:flex; align-items:center; gap:6px;">
       <span>🔊</span>
-      <input type="range" min="0" max="1" step="0.02" value="0.85" oninput="audio.volume = this.value" style="width:85px; accent-color:var(--accent);" />
+      <input type="range" min="0" max="1" step="0.02" value="0.85" oninput="audio.volume = this.value" style="width:80px; accent-color:var(--accent);" />
     </div>
   </footer>
 
   <!-- MODAL IMPOSTAZIONI -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>⚙️ Configurazione Avanzata</h3>
-      <p>Inserisci le tue chiavi gratuite (salvate solo sul tuo iPad) per sbloccare tutte le funzioni AI e il riconoscimento stile Shazam:</p>
-
+      <h3>⚙️ Chiavi API</h3>
       <label>1. Chiave API Google Gemini (Traduzioni & Info Brano)</label>
       <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." />
 
-      <label>2. Chiave API AudD.io (Riconoscimento audio tipo Shazam)</label>
-      <input type="password" id="auddApiKeyInput" placeholder="Token gratuito da dashboard.audd.io..." />
-      <p style="margin-top:4px; font-size:0.75rem;">Registrati gratis su <b>audd.io</b> per avere 300 riconoscimenti gratuiti al mese dal microfono dell'iPad.</p>
+      <label>2. Chiave API AudD.io (Microfono stile Shazam)</label>
+      <input type="password" id="auddApiKeyInput" placeholder="Token AudD.io..." />
 
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
         <button onclick="closeSettings()">Chiudi</button>
@@ -449,31 +473,28 @@
     </div>
   </div>
 
-  <!-- NESSUN CROSSORIGIN PER COMPATIBILITA' TOTALE SAFARI/IPAD -->
   <audio id="audioPlayer" playsinline></audio>
 
   <script>
-    // LISTA RADIO ITALIANE TOP VERIFICATE HTTPS (SEMPRE FUNZIONANTI SU IPAD)
     const VERIFIED_TOP_STATIONS = [
-      { stationuuid: 'top-rai1', name: 'Rai Radio 1', url_resolved: 'https://icestreaming.rai.it/1.mp3', tags: 'top news sport italian', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491916322_Radio1.png' },
-      { stationuuid: 'top-rai2', name: 'Rai Radio 2', url_resolved: 'https://icestreaming.rai.it/2.mp3', tags: 'top pop italian entertainment', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491952979_Radio2.png' },
-      { stationuuid: 'top-rai3', name: 'Rai Radio 3', url_resolved: 'https://icestreaming.rai.it/3.mp3', tags: 'top classical chill culture', favicon: 'https://www.raiplaysound.it/cropgd/150x150/dl/img/2021/12/14/1639491982290_Radio3.png' },
-      { stationuuid: 'top-rtl', name: 'RTL 102.5', url_resolved: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'top pop hits italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/m8b2dwjktnnj.png' },
-      { stationuuid: 'top-rds', name: 'RDS 100% Grandi Successi', url_resolved: 'https://icstream.rds.radio/rds', tags: 'top pop hits italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/582/rds-100-grandi-successi.png' },
-      { stationuuid: 'top-deejay', name: 'Radio Deejay', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8', tags: 'top pop dance 90s italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-deejay.png' },
-      { stationuuid: 'top-105', name: 'Radio 105', url_resolved: 'https://icecast.unitedradio.it/Radio105.mp3', tags: 'top pop hiphop dance', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-105.png' },
-      { stationuuid: 'top-radioitalia', name: 'Radio Italia Solo Musica Italiana', url_resolved: 'https://stream4.xdevel.com/audio0s975889-424/stream/icecast.audio', tags: 'top italian solo italiana', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-italia.png' },
-      { stationuuid: 'top-virgin', name: 'Virgin Radio Italy', url_resolved: 'https://icecast.unitedradio.it/Virgin.mp3', tags: 'top rock 80s 90s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/virgin-radio.png' },
-      { stationuuid: 'top-r101', name: 'R101', url_resolved: 'https://icecast.unitedradio.it/r101', tags: 'top pop 80s 90s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/r101.png' },
-      { stationuuid: 'top-rmc', name: 'Radio Monte Carlo', url_resolved: 'https://icecast.unitedradio.it/RMC.mp3', tags: 'top chill lounge pop', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-monte-carlo.png' },
-      { stationuuid: 'top-capital', name: 'Radio Capital', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8', tags: 'top 80s 90s rock soul', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-capital.png' },
-      { stationuuid: 'top-m2o', name: 'Radio m2o', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2o/radiom2o/master_ma.m3u8', tags: 'top dance club 90s 00s', favicon: 'https://static.mytuner.mobi/media/tvos_radios/m2o.png' },
-      { stationuuid: 'top-subasio', name: 'Radio Subasio', url_resolved: 'https://icy.unitedradio.it/Subasio.mp3', tags: 'top italian chill love', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-subasio.png' },
-      { stationuuid: 'top-kisskiss', name: 'Radio Kiss Kiss', url_resolved: 'https://kisskiss.fluidstream.eu/KissKiss.mp3', tags: 'top pop dance italian', favicon: 'https://static.mytuner.mobi/media/tvos_radios/radio-kiss-kiss.png' },
       { stationuuid: 'top-105dance90', name: 'Radio 105 Dance 90', url_resolved: 'https://icy.unitedradio.it/105Dance90.mp3', tags: 'top dance 90s club', favicon: '' },
-      { stationuuid: 'top-rmcchill', name: 'RMC Buddha-Bar / Chill', url_resolved: 'https://icy.unitedradio.it/rmcweb001', tags: 'top chill relax lounge', favicon: '' },
+      { stationuuid: 'top-105', name: 'Radio 105', url_resolved: 'https://icecast.unitedradio.it/Radio105.mp3', tags: 'top pop hiphop dance', favicon: '' },
+      { stationuuid: 'top-rds', name: 'RDS 100% Grandi Successi', url_resolved: 'https://icstream.rds.radio/rds', tags: 'top pop hits italian', favicon: '' },
+      { stationuuid: 'top-rtl', name: 'RTL 102.5', url_resolved: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'top pop hits italian', favicon: '' },
+      { stationuuid: 'top-deejay', name: 'Radio Deejay', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8', tags: 'top pop dance 90s italian', favicon: '' },
+      { stationuuid: 'top-virgin', name: 'Virgin Radio Italy', url_resolved: 'https://icecast.unitedradio.it/Virgin.mp3', tags: 'top rock 80s 90s', favicon: '' },
       { stationuuid: 'top-virgin80', name: 'Virgin Radio Rock 80', url_resolved: 'https://icy.unitedradio.it/VirginRock80.mp3', tags: 'top rock 80s', favicon: '' },
-      { stationuuid: 'top-r1012000', name: 'R101 anni 2000', url_resolved: 'https://icy.unitedradio.it/R1012000.mp3', tags: 'top 00s pop', favicon: '' }
+      { stationuuid: 'top-r101', name: 'R101', url_resolved: 'https://icecast.unitedradio.it/r101', tags: 'top pop 80s 90s', favicon: '' },
+      { stationuuid: 'top-r1012000', name: 'R101 anni 2000', url_resolved: 'https://icy.unitedradio.it/R1012000.mp3', tags: 'top 00s pop', favicon: '' },
+      { stationuuid: 'top-rmc', name: 'Radio Monte Carlo', url_resolved: 'https://icecast.unitedradio.it/RMC.mp3', tags: 'top chill lounge pop', favicon: '' },
+      { stationuuid: 'top-rmcchill', name: 'RMC Buddha-Bar / Chill', url_resolved: 'https://icy.unitedradio.it/rmcweb001', tags: 'top chill relax lounge', favicon: '' },
+      { stationuuid: 'top-subasio', name: 'Radio Subasio', url_resolved: 'https://icy.unitedradio.it/Subasio.mp3', tags: 'top italian chill love', favicon: '' },
+      { stationuuid: 'top-kisskiss', name: 'Radio Kiss Kiss', url_resolved: 'https://kisskiss.fluidstream.eu/KissKiss.mp3', tags: 'top pop dance italian', favicon: '' },
+      { stationuuid: 'top-radioitalia', name: 'Radio Italia Solo Musica Italiana', url_resolved: 'https://stream4.xdevel.com/audio0s975889-424/stream/icecast.audio', tags: 'top italian solo italiana', favicon: '' },
+      { stationuuid: 'top-capital', name: 'Radio Capital', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8', tags: 'top 80s 90s rock soul', favicon: '' },
+      { stationuuid: 'top-m2o', name: 'Radio m2o', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiom2o/radiom2o/master_ma.m3u8', tags: 'top dance club 90s 00s', favicon: '' },
+      { stationuuid: 'top-rai1', name: 'Rai Radio 1', url_resolved: 'https://icestreaming.rai.it/1.mp3', tags: 'top news sport italian', favicon: '' },
+      { stationuuid: 'top-rai2', name: 'Rai Radio 2', url_resolved: 'https://icestreaming.rai.it/2.mp3', tags: 'top pop italian entertainment', favicon: '' }
     ];
 
     let allStations = [...VERIFIED_TOP_STATIONS];
@@ -481,17 +502,17 @@
     let notes = JSON.parse(localStorage.getItem('mrd_notes') || '[]');
     let currentGenre = 'all';
     let currentStation = null;
+    let detectedLiveSong = '';
+    let metaTimer = null;
 
     const audio = document.getElementById('audioPlayer');
     audio.volume = 0.85;
 
-    // CARICA RADIO ITALIANE SOLO HTTPS E FUNZIONANTI
     async function loadItalianStations() {
       renderStations(allStations);
       try {
         const res = await fetch('https://de1.api.radio-browser.info/json/stations/bycountrycodeexact/IT?limit=350&order=clickcount&reverse=true&hidebroken=true');
         const data = await res.json();
-        // Filtra SOLO flussi HTTPS (iPad blocca HTTP) e già verificati online (lastcheckok === 1)
         const apiValid = data.filter(s =>
           s.url_resolved &&
           s.url_resolved.startsWith('https://') &&
@@ -500,9 +521,7 @@
         );
         allStations = [...VERIFIED_TOP_STATIONS, ...apiValid];
         filterStations();
-      } catch (err) {
-        console.warn('Caricate solo radio verificate locali');
-      }
+      } catch (err) {}
     }
 
     function setGenreFilter(genre, el) {
@@ -535,11 +554,6 @@
       const listEl = document.getElementById('stationList');
       const fallbackIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'/%3E%3C/svg%3E";
 
-      if (stations.length === 0) {
-        listEl.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-muted); font-size:0.85rem;">Nessuna radio trovata.</div>';
-        return;
-      }
-
       listEl.innerHTML = stations.slice(0, 180).map(st => {
         const isFav = favorites.includes(st.stationuuid);
         const isCurrent = currentStation && currentStation.stationuuid === st.stationuuid;
@@ -567,9 +581,11 @@
       if (!st) return;
 
       currentStation = st;
+      detectedLiveSong = '';
       document.getElementById('playerStationName').textContent = st.name;
       document.getElementById('playerStatus').textContent = '⏳ Connessione...';
-      if (st.favicon) document.getElementById('playerLogo').src = st.favicon;
+      document.getElementById('liveTrackDisplay').textContent = 'Cerco titolo in onda...';
+      document.getElementById('loadLiveLyricsBtn').style.display = 'none';
 
       audio.pause();
       audio.src = st.url_resolved;
@@ -577,12 +593,15 @@
       audio.play().then(() => {
         document.getElementById('playPauseBtn').textContent = '⏸';
         document.getElementById('playerStatus').textContent = '🔴 In diretta';
-      }).catch(err => {
+      }).catch(() => {
         document.getElementById('playPauseBtn').textContent = '▶';
-        document.getElementById('playerStatus').textContent = '⚠️ Flusso occupato o non compatibile';
+        document.getElementById('playerStatus').textContent = '⚠️ Flusso non compatibile';
       });
 
       filterStations();
+      fetchLiveRadioMetadata();
+      if (metaTimer) clearInterval(metaTimer);
+      metaTimer = setInterval(fetchLiveRadioMetadata, 15000);
     }
 
     function togglePlay() {
@@ -598,65 +617,111 @@
       }
     }
 
-    // RICONOSCIMENTO STILE SHAZAM DAL MICROFONO IPAD
+    // LETTURA DIRETTA METADATI DEL FLUSSO RADIO (SENZA MICROFONO!)
+    async function fetchLiveRadioMetadata(manual = false) {
+      if (!currentStation) return;
+      const display = document.getElementById('liveTrackDisplay');
+      const btn = document.getElementById('loadLiveLyricsBtn');
+      if (manual) display.textContent = 'Controllo brano in onda...';
+
+      try {
+        // Servizio gratuito specializzato nell'estrazione dei metadati ICY/Shoutcast/Icecast
+        const apiUrl = `https://radio-metadata-api.vercel.app/api/metadata?url=${encodeURIComponent(currentStation.url_resolved)}`;
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        const rawTitle = (data.title || data.song || '').trim();
+        // Filtra messaggi generici della radio (es. nome radio o pubblicità)
+        if (rawTitle && rawTitle.length > 4 && !rawTitle.toLowerCase().includes(currentStation.name.toLowerCase())) {
+          detectedLiveSong = rawTitle;
+          display.textContent = rawTitle;
+          btn.style.display = 'inline-block';
+          return;
+        }
+      } catch (e) {}
+
+      if (!detectedLiveSong) {
+        display.textContent = 'Titolo non trasmesso da questa radio';
+        btn.style.display = 'none';
+      }
+    }
+
+    function openDetectedSongLyrics() {
+      if (!detectedLiveSong) return;
+      document.getElementById('songQuery').value = detectedLiveSong;
+      smartSearchSong();
+    }
+
+    // FIX MICROFONO IPAD: DISABILITA ECHO CANCELLATION PER NON SILENZIARE LA RADIO
     async function recognizeFromMic() {
       const auddKey = localStorage.getItem('mrd_audd_key');
       const btn = document.getElementById('shazamBtn');
 
       if (!auddKey) {
-        alert('Per riconoscere automaticamente la canzone che esce dalle casse dell\'iPad (stile Shazam), inserisci una chiave gratuita AudD.io nelle Impostazioni in alto a destra.\n\nIn alternativa, scrivi nella barra di ricerca qui sopra anche solo 3 o 4 parole che senti cantare!');
+        alert('Inserisci prima il token AudD.io nelle Chiavi API in alto a destra.');
         openSettings();
         return;
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mediaRecorder = new MediaRecorder(stream);
+        // Fondamentale su iPad: echoCancellation: false evita che iOS azzeri l'audio della radio mentre registra!
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        const mimeType = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
+        const mediaRecorder = new MediaRecorder(stream, { mimeType });
         const audioChunks = [];
 
         btn.classList.add('recording');
-        btn.textContent = '👂 Sto ascoltando (6s)...';
+        btn.textContent = '👂 Ascolto (7s)...';
 
-        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
         mediaRecorder.onstop = async () => {
           stream.getTracks().forEach(t => t.stop());
           btn.classList.remove('recording');
           btn.textContent = '⏳ Identifico...';
 
-          const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const audioBlob = new Blob(audioChunks, { type: mimeType });
           const formData = new FormData();
           formData.append('api_token', auddKey);
-          formData.append('file', audioBlob);
-          formData.append('return', 'apple_music,spotify');
+          formData.append('file', audioBlob, `sample.${ext}`);
 
           try {
             const res = await fetch('https://api.audd.io/', { method: 'POST', body: formData });
             const data = await res.json();
-            btn.textContent = '🎙️ Ascolta e Riconosci';
+            btn.textContent = '🎙️ Ascolta dal Mic';
 
             if (data.status === 'success' && data.result) {
               const found = `${data.result.artist} - ${data.result.title}`;
+              detectedLiveSong = found;
+              document.getElementById('liveTrackDisplay').textContent = found;
+              document.getElementById('loadLiveLyricsBtn').style.display = 'inline-block';
               document.getElementById('songQuery').value = found;
               smartSearchSong();
             } else {
-              alert('Non sono riuscito a riconoscere il brano. Alza leggermente il volume dell\'iPad e riprova durante il ritornello!');
+              alert('Brano non riconosciuto: su iPad Safari abbassa comunque il volume della scheda quando apre il microfono. Usa il tasto "🔄 Leggi Titolo Radio" oppure scrivi 3 parole del testo nella barra di ricerca!');
             }
           } catch (e) {
-            btn.textContent = '🎙️ Ascolta e Riconosci';
-            alert('Errore di connessione durante il riconoscimento.');
+            btn.textContent = '🎙️ Ascolta dal Mic';
           }
         };
 
         mediaRecorder.start();
-        setTimeout(() => mediaRecorder.stop(), 6000);
+        setTimeout(() => mediaRecorder.stop(), 7000);
       } catch (err) {
         btn.classList.remove('recording');
-        btn.textContent = '🎙️ Ascolta e Riconosci';
-        alert('Consenti l\'accesso al microfono su Safari per permettere all\'app di ascoltare la radio.');
+        btn.textContent = '🎙️ Ascolta dal Mic';
+        alert('Permesso microfono negato da Safari/Chrome.');
       }
     }
 
-    // RICERCA INTELLIGENTE BRANO + INFO + TESTO + TRADUZIONE AUTOMATICA
+    // RICERCA TESTI + INFO + TRADUZIONE
     async function smartSearchSong() {
       const query = document.getElementById('songQuery').value.trim();
       if (!query) return;
@@ -681,9 +746,8 @@
         }
 
         const track = results.find(r => r.plainLyrics) || results[0];
-        const fullTitle = `${track.artistName} — ${track.trackName}`;
-        titleEl.textContent = fullTitle;
-        origEl.textContent = track.plainLyrics || 'Brano strumentale o testo non presente nel database.';
+        titleEl.textContent = `${track.artistName} — ${track.trackName}`;
+        origEl.textContent = track.plainLyrics || 'Testo non presente nel database.';
 
         if (track.plainLyrics) {
           analyzeAndTranslateWithAI(track.artistName, track.trackName, track.plainLyrics);
@@ -699,7 +763,6 @@
       const bannerEl = document.getElementById('songInfoBanner');
       const col2Header = document.getElementById('col2Header');
 
-      // Rilevamento rapido lingua italiana (parole comuni)
       const isItalian = /\b(che|non|per|sono|una|con|della|amore|cuore|sempre|quando|perché)\b/i.test(lyrics);
 
       if (apiKey) {
@@ -724,15 +787,12 @@
           col2Header.textContent = isItalian ? 'Significato del Testo (AI)' : 'Traduzione in Italiano (AI)';
           transEl.textContent = parsed.secondColumn;
           return;
-        } catch (err) {
-          console.warn('Fallback traduttore base', err);
-        }
+        } catch (err) {}
       }
 
-      // Se non c'è la chiave Gemini
       if (isItalian) {
         col2Header.textContent = 'Brano in Italiano';
-        transEl.textContent = 'Questo brano è già in italiano! Inserisci la tua chiave API Gemini nelle impostazioni per leggere automaticamente la storia della canzone e la spiegazione del testo.';
+        transEl.textContent = 'Brano già in italiano! Inserisci la chiave Gemini nelle impostazioni per leggere storia e significato.';
       } else {
         col2Header.textContent = 'Traduzione in Italiano';
         try {
@@ -762,7 +822,6 @@
       window.speechSynthesis.speak(u);
     }
 
-    // TACCUINO
     function saveSelectionToNotes() {
       const sel = window.getSelection().toString().trim();
       if (!sel) { alert('Seleziona prima una frase dal testo!'); return; }
