@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music & Radio Desk v3</title>
+  <title>Music & Radio Desk v4</title>
   <style>
     :root {
       --bg-dark: #0f1117;
@@ -336,7 +336,6 @@
       padding: 20px; border-radius: 12px; width: 440px; max-width: 92%;
     }
     .modal h3 { margin-bottom: 8px; }
-    .modal p { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
     .modal label { display: block; font-size: 0.8rem; font-weight: 600; margin: 10px 0 4px; color: var(--accent); }
 
     @media (max-width: 950px) {
@@ -352,7 +351,7 @@
 <body>
 
   <header>
-    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--green);">v3 Live Metadata</span></div>
+    <div class="logo">📻 Music & Radio Desk <span style="font-size:0.72rem; color:var(--green);">v4 Smart Lyrics</span></div>
     <div style="display:flex; gap:8px;">
       <button onclick="openSettings()">⚙️ Chiavi API</button>
     </div>
@@ -403,7 +402,7 @@
       <div class="lyrics-grid">
         <div class="lyrics-col">
           <h4 id="col1Header">Testo Originale</h4>
-          <div class="lyrics-text" id="originalLyrics">Avvia una radio a sinistra: nella barra in basso leggerai in automatico il titolo del brano in onda (per tutte le radio che trasmettono i metadati) e potrai aprire subito testo e traduzione con un clic!</div>
+          <div class="lyrics-text" id="originalLyrics">Avvia una radio a sinistra: nella barra in basso leggerai il titolo del brano in onda e cliccando su "📄 Testo & Traduzione" pulirà in automatico eventuali remix/parentesi per mostrarti subito testo, info e traduzione!</div>
         </div>
         <div class="lyrics-col">
           <h4 id="col2Header">Traduzione / Significato</h4>
@@ -477,10 +476,10 @@
 
   <script>
     const VERIFIED_TOP_STATIONS = [
+      { stationuuid: 'top-rtl', name: 'RTL 102.5', url_resolved: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'top pop hits italian', favicon: '' },
       { stationuuid: 'top-105dance90', name: 'Radio 105 Dance 90', url_resolved: 'https://icy.unitedradio.it/105Dance90.mp3', tags: 'top dance 90s club', favicon: '' },
       { stationuuid: 'top-105', name: 'Radio 105', url_resolved: 'https://icecast.unitedradio.it/Radio105.mp3', tags: 'top pop hiphop dance', favicon: '' },
       { stationuuid: 'top-rds', name: 'RDS 100% Grandi Successi', url_resolved: 'https://icstream.rds.radio/rds', tags: 'top pop hits italian', favicon: '' },
-      { stationuuid: 'top-rtl', name: 'RTL 102.5', url_resolved: 'https://streamingv2.shoutcast.com/rtl-1025', tags: 'top pop hits italian', favicon: '' },
       { stationuuid: 'top-deejay', name: 'Radio Deejay', url_resolved: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiodeejay/radiodeejay/master_ma.m3u8', tags: 'top pop dance 90s italian', favicon: '' },
       { stationuuid: 'top-virgin', name: 'Virgin Radio Italy', url_resolved: 'https://icecast.unitedradio.it/Virgin.mp3', tags: 'top rock 80s 90s', favicon: '' },
       { stationuuid: 'top-virgin80', name: 'Virgin Radio Rock 80', url_resolved: 'https://icy.unitedradio.it/VirginRock80.mp3', tags: 'top rock 80s', favicon: '' },
@@ -617,7 +616,6 @@
       }
     }
 
-    // LETTURA DIRETTA METADATI DEL FLUSSO RADIO (SENZA MICROFONO!)
     async function fetchLiveRadioMetadata(manual = false) {
       if (!currentStation) return;
       const display = document.getElementById('liveTrackDisplay');
@@ -625,13 +623,11 @@
       if (manual) display.textContent = 'Controllo brano in onda...';
 
       try {
-        // Servizio gratuito specializzato nell'estrazione dei metadati ICY/Shoutcast/Icecast
         const apiUrl = `https://radio-metadata-api.vercel.app/api/metadata?url=${encodeURIComponent(currentStation.url_resolved)}`;
         const res = await fetch(apiUrl);
         const data = await res.json();
 
         const rawTitle = (data.title || data.song || '').trim();
-        // Filtra messaggi generici della radio (es. nome radio o pubblicità)
         if (rawTitle && rawTitle.length > 4 && !rawTitle.toLowerCase().includes(currentStation.name.toLowerCase())) {
           detectedLiveSong = rawTitle;
           display.textContent = rawTitle;
@@ -652,7 +648,6 @@
       smartSearchSong();
     }
 
-    // FIX MICROFONO IPAD: DISABILITA ECHO CANCELLATION PER NON SILENZIARE LA RADIO
     async function recognizeFromMic() {
       const auddKey = localStorage.getItem('mrd_audd_key');
       const btn = document.getElementById('shazamBtn');
@@ -664,13 +659,8 @@
       }
 
       try {
-        // Fondamentale su iPad: echoCancellation: false evita che iOS azzeri l'audio della radio mentre registra!
         const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false
-          }
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
         });
 
         const mimeType = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
@@ -705,7 +695,7 @@
               document.getElementById('songQuery').value = found;
               smartSearchSong();
             } else {
-              alert('Brano non riconosciuto: su iPad Safari abbassa comunque il volume della scheda quando apre il microfono. Usa il tasto "🔄 Leggi Titolo Radio" oppure scrivi 3 parole del testo nella barra di ricerca!');
+              alert('Brano non riconosciuto dal microfono. Usa il tasto "🔄 Leggi Titolo Radio" oppure scrivi 3 parole del testo nella barra di ricerca!');
             }
           } catch (e) {
             btn.textContent = '🎙️ Ascolta dal Mic';
@@ -717,44 +707,103 @@
       } catch (err) {
         btn.classList.remove('recording');
         btn.textContent = '🎙️ Ascolta dal Mic';
-        alert('Permesso microfono negato da Safari/Chrome.');
+        alert('Permesso microfono negato.');
       }
     }
 
-    // RICERCA TESTI + INFO + TRADUZIONE
-    async function smartSearchSong() {
-      const query = document.getElementById('songQuery').value.trim();
-      if (!query) return;
+    // PULIZIA AUTOMATICA DEL TITOLO (toglie "(Guitar Up Mix)", "[Radio Edit]", "feat. ...", ecc.)
+    function cleanSongQuery(raw) {
+      return raw
+        .replace(/\([^)]*\)/g, '')   // rimuove tutto tra parentesi tonde
+        .replace(/\[[^\]]*\]/g, '')   // rimuove tutto tra parentesi quadre
+        .replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, '') // rimuove feat. finali
+        .replace(/\s+-\s+.*(mix|edit|remix|version|remaster).*$/i, '') // rimuove "- Radio Edit"
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
 
+    // RICERCA TESTI MULTI-FONTE (LRCLIB -> LYRICS.OVH -> GEMINI AI)
+    async function smartSearchSong() {
+      const rawQuery = document.getElementById('songQuery').value.trim();
+      if (!rawQuery) return;
+
+      const cleanedQuery = cleanSongQuery(rawQuery);
       const origEl = document.getElementById('originalLyrics');
       const transEl = document.getElementById('translatedLyrics');
       const titleEl = document.getElementById('currentSongTitle');
       const bannerEl = document.getElementById('songInfoBanner');
 
-      origEl.textContent = 'Cerco il brano e il testo...';
+      origEl.textContent = `Cerco il testo per "${cleanedQuery}"...`;
       transEl.textContent = 'Preparo traduzione e informazioni...';
       bannerEl.style.display = 'none';
 
+      let foundArtist = '';
+      let foundTitle = cleanedQuery;
+      let foundLyrics = '';
+
+      // TENTATIVO 1: LRCLIB con titolo pulito
       try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`);
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanedQuery)}`);
         const results = await res.json();
-
-        if (!results || results.length === 0) {
-          origEl.textContent = `Nessun testo trovato per "${query}". Prova a scrivere "Artista - Titolo".`;
-          transEl.textContent = '';
-          return;
+        if (results && results.length > 0) {
+          const track = results.find(r => r.plainLyrics) || results[0];
+          if (track && track.plainLyrics) {
+            foundArtist = track.artistName;
+            foundTitle = track.trackName;
+            foundLyrics = track.plainLyrics;
+          }
         }
+      } catch (e) {}
 
-        const track = results.find(r => r.plainLyrics) || results[0];
-        titleEl.textContent = `${track.artistName} — ${track.trackName}`;
-        origEl.textContent = track.plainLyrics || 'Testo non presente nel database.';
-
-        if (track.plainLyrics) {
-          analyzeAndTranslateWithAI(track.artistName, track.trackName, track.plainLyrics);
-        }
-      } catch (e) {
-        origEl.textContent = 'Errore durante la ricerca.';
+      // TENTATIVO 2: Lyrics.ovh (se c'è il trattino "Artista - Titolo")
+      if (!foundLyrics && cleanedQuery.includes('-')) {
+        try {
+          const parts = cleanedQuery.split('-');
+          const art = parts[0].trim();
+          const tit = parts.slice(1).join('-').trim();
+          const res2 = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(art)}/${encodeURIComponent(tit)}`);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2.lyrics) {
+              foundArtist = art;
+              foundTitle = tit;
+              foundLyrics = data2.lyrics.trim();
+            }
+          }
+        } catch (e) {}
       }
+
+      // TENTATIVO 3: Chiedi a Gemini AI se è una canzone che non è nei due database
+      const apiKey = localStorage.getItem('mrd_gemini_key');
+      if (!foundLyrics && apiKey) {
+        try {
+          origEl.textContent = `Chiedo il testo a Gemini AI per "${cleanedQuery}"...`;
+          const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Fornisci il testo completo della canzone "${cleanedQuery}". Restituisci SOLO il testo della canzone senza commenti iniziali o finali.` }] }]
+            })
+          });
+          const gData = await gRes.json();
+          const aiLyrics = gData.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiLyrics && aiLyrics.length > 40) {
+            foundLyrics = aiLyrics.trim();
+          }
+        } catch (e) {}
+      }
+
+      if (!foundLyrics) {
+        origEl.textContent = `Nessun testo trovato per "${cleanedQuery}". Prova a cercare solo il titolo o inserisci la chiave Gemini nelle impostazioni per il recupero automatico AI.`;
+        transEl.textContent = '';
+        return;
+      }
+
+      const displayHeader = foundArtist ? `${foundArtist} — ${foundTitle}` : foundTitle;
+      titleEl.textContent = displayHeader;
+      origEl.textContent = foundLyrics;
+
+      analyzeAndTranslateWithAI(foundArtist || cleanedQuery, foundTitle, foundLyrics);
     }
 
     async function analyzeAndTranslateWithAI(artist, title, lyrics) {
