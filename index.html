@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Music & Radio Desk v6</title>
+  <title>Music & Radio Desk + DeskClock Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Chakra+Petch:wght@700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&family=Orbitron:wght@700;800&family=Playfair+Display:wght@700;800&family=Quicksand:wght@700&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-grad-1: #0b1120;
@@ -20,6 +23,19 @@
       --red: #f43f5e;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
+
+      /* DeskClock Pro Vars */
+      --bg-color: #09090b;
+      --card-bg: rgba(24, 24, 27, 0.75);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text-color: #f4f4f5;
+      --accent-color: #38bdf8;
+      --card-radius: 20px;
+      --clock-scale: 1;
+      --digit-width: 0.78ch;
+      --clock-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --shift-x: 0px;
+      --shift-y: 0px;
     }
 
     body.theme-puglia { --bg-grad-1: #082f49; --bg-grad-2: #0c4a6e; --bg-grad-3: #1e293b; --accent: #38bdf8; --accent-2: #fbbf24; }
@@ -29,7 +45,7 @@
     body.theme-chill { --bg-grad-1: #022c22; --bg-grad-2: #064e3b; --bg-grad-3: #0f172a; --accent: #34d399; --accent-2: #38bdf8; }
     body.theme-italian { --bg-grad-1: #0f172a; --bg-grad-2: #1e3a8a; --bg-grad-3: #064e3b; --accent: #60a5fa; --accent-2: #34d399; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
 
     body {
       background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
@@ -37,670 +53,332 @@
       animation: bgShift 18s ease infinite;
       color: var(--text-main);
       min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      transition: background 0.6s ease;
+      overflow-x: hidden;
+      transition: filter 0.4s ease;
     }
 
-    body.ss-locked {
-      overflow: hidden !important;
-      height: 100dvh !important;
-    }
+    body.ss-active { overflow: hidden !important; height: 100dvh !important; }
+    body.ss-active #radio-app-view { display: none !important; }
+    body.night-mode { filter: brightness(0.42) contrast(0.95); }
+    body.idle { cursor: none; }
 
-    @keyframes bgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
+    @keyframes bgShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
-    /* TOP BAR */
+    /* ================= VISTA PRINCIPALE RADIO ================= */
+    #radio-app-view { display: flex; flex-direction: column; min-height: 100dvh; }
+
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 22px;
-      background: rgba(10, 15, 28, 0.5);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--glass-border);
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 22px; background: rgba(10, 15, 28, 0.5); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border); gap: 12px; flex-wrap: wrap;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800; }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
     }
-
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     button {
-      background: var(--glass);
-      color: var(--text-main);
-      border: 1px solid var(--glass-border);
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-      backdrop-filter: blur(8px);
-      -webkit-tap-highlight-color: transparent;
+      background: var(--glass); color: var(--text-main); border: 1px solid var(--glass-border);
+      padding: 8px 13px; border-radius: 11px; cursor: pointer; font-size: 0.84rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+      backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent;
     }
     button:hover { background: rgba(255,255,255,0.15); transform: translateY(-1px); }
-    button:active { transform: scale(0.98); }
-
-    button.btn-glow {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      border: none;
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
-    }
-    button.btn-green {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      border: none;
-      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
-    }
+    button.btn-glow { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; box-shadow: 0 4px 18px rgba(56,189,248,0.35); }
+    button.btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; }
+    button.active-pill { background: var(--accent-color); color: #09090b; border-color: var(--accent-color); }
     button.recording { background: var(--red); color: #fff; animation: pulse 1s infinite; border: none; }
-
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    /* HERO SECTION */
     .hero-grid {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 18px;
-      padding: 18px 22px 10px;
-      max-width: 1450px;
-      width: 100%;
-      margin: 0 auto;
+      display: grid; grid-template-columns: 300px 1fr; gap: 18px;
+      padding: 18px 22px 10px; max-width: 1450px; width: 100%; margin: 0 auto;
     }
 
-    .clock-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    .clock-card, .player-hero-card {
+      background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(16px);
+      border-radius: 20px; padding: 18px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.25);
     }
+    .clock-card { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+    .clock-time { font-size: 2.9rem; font-weight: 800; line-height: 1; background: linear-gradient(to right, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-variant-numeric: tabular-nums; }
+    .clock-seconds { font-size: 1.2rem; font-weight: 600; opacity: 0.85; }
+    .clock-date { margin-top: 8px; font-size: 0.9rem; color: var(--text-muted); text-transform: capitalize; font-weight: 500; }
 
-    .clock-time {
-      font-size: 3rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
-      background: linear-gradient(to right, #fff, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-variant-numeric: tabular-nums;
+    .hero-alarm-badge {
+      margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+      background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35);
+      font-size: 0.78rem; color: var(--accent); font-weight: 700; display: none; cursor: pointer;
     }
-    .clock-seconds { font-size: 1.25rem; font-weight: 600; opacity: 0.85; }
-    .clock-date {
-      margin-top: 8px;
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      text-transform: capitalize;
-      font-weight: 500;
-    }
+    .hero-alarm-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
 
-    .player-hero-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      border-radius: 20px;
-      padding: 18px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-    }
-
-    .player-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .station-badge-box {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .hero-logo {
-      width: 62px; height: 62px; border-radius: 16px;
-      background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(168,85,247,0.25));
-      border: 1px solid var(--glass-border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.9rem; flex-shrink: 0; overflow: hidden;
-    }
+    .player-hero-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .player-top-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .station-badge-box { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+    .hero-logo { width: 60px; height: 60px; border-radius: 16px; background: rgba(15,23,42,0.65); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0; overflow: hidden; }
     .hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-station-title { font-size: 1.3rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-status-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--accent); margin-top: 3px; }
 
-    .hero-station-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .hero-status-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--accent);
-      margin-top: 3px;
-    }
-
-    /* EQUALIZZATORE */
-    .eq-bars {
-      display: none;
-      align-items: flex-end;
-      gap: 3px;
-      height: 16px;
-    }
+    .eq-bars { display: none; align-items: flex-end; gap: 3px; height: 16px; }
     .eq-bars.active { display: inline-flex; }
-    .eq-bars span {
-      width: 3px;
-      background: var(--green);
-      border-radius: 2px;
-      animation: eqAnim 0.75s ease-in-out infinite alternate;
-    }
+    .eq-bars span { width: 3px; background: var(--green); border-radius: 2px; animation: eqAnim 0.75s ease-in-out infinite alternate; }
     .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
     .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
     .eq-bars span:nth-child(4) { animation-delay: 0.15s; }
     @keyframes eqAnim { 0% { height: 4px; } 100% { height: 16px; } }
 
-    .main-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .main-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .big-play-btn { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; font-size: 1.25rem; border: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(56,189,248,0.45); }
 
-    .big-play-btn {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff; font-size: 1.3rem; border: none;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
-    }
+    .player-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--glass-border); flex-wrap: wrap; }
+    .now-playing-pill { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.28); border: 1px solid var(--glass-border); padding: 7px 12px; border-radius: 14px; flex: 1; min-width: 240px; }
+    .single-lyrics-trigger { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.28); border: 1px solid var(--glass-border); padding: 5px 8px 5px 14px; border-radius: 14px; min-width: 255px; }
+    .single-lyrics-trigger input { background: transparent; border: none; color: #fff; font-size: 0.88rem; outline: none; flex: 1; }
 
-    .player-bottom-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--glass-border);
-      flex-wrap: wrap;
-    }
-
-    .now-playing-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--glass-border);
-      padding: 7px 14px;
-      border-radius: 14px;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .single-lyrics-trigger {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--glass-border);
-      padding: 5px 8px 5px 14px;
-      border-radius: 14px;
-      min-width: 270px;
-    }
-    .single-lyrics-trigger input {
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 0.88rem;
-      outline: none;
-      flex: 1;
-    }
-
-    /* SEZIONE RADIO */
-    .radio-section {
-      max-width: 1450px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 10px 22px 35px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .radio-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .radio-filters-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .search-radio-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      padding: 7px 12px;
-      border-radius: 12px;
-      width: 270px;
-      max-width: 100%;
-    }
-    .search-radio-box input {
-      background: transparent; border: none; color: #fff; font-size: 0.88rem; outline: none; flex: 1;
-    }
-
-    select.sort-select {
-      background: var(--glass);
-      color: var(--text-main);
-      border: 1px solid var(--glass-border);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
+    .radio-section { max-width: 1450px; width: 100%; margin: 0 auto; padding: 10px 22px 35px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .radio-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .radio-filters-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-radio-box { display: flex; align-items: center; gap: 8px; background: var(--glass); border: 1px solid var(--glass-border); padding: 7px 12px; border-radius: 12px; width: 240px; max-width: 100%; }
+    .search-radio-box input { background: transparent; border: none; color: #fff; font-size: 0.88rem; outline: none; flex: 1; }
+    select.sort-select { background: var(--glass); color: var(--text-main); border: 1px solid var(--glass-border); padding: 8px 10px; border-radius: 12px; font-size: 0.82rem; font-weight: 600; outline: none; cursor: pointer; }
     select.sort-select option { background: #0f172a; color: #fff; }
 
-    .genre-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .genre-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 6px 12px; border-radius: 20px; background: var(--glass); border: 1px solid var(--glass-border); color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
 
-    .pill {
-      padding: 7px 13px;
-      border-radius: 20px;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      color: var(--text-muted);
-      font-size: 0.81rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .pill:hover { background: rgba(255,255,255,0.14); color: #fff; }
-    .pill.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 3px 12px rgba(56, 189, 248, 0.35);
-    }
+    .stations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .stations-grid.remote-mode { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
+    .stations-grid.remote-mode .station-card { flex-direction: column; text-align: center; padding: 18px 10px; gap: 8px; }
+    .stations-grid.remote-mode .st-sub, .stations-grid.remote-mode .st-actions { display: none; }
+    .stations-grid.remote-mode .st-icon { width: 58px; height: 58px; font-size: 1.8rem; }
 
-    /* CARD RADIO CON AZIONI MODIFICA / ELIMINA */
-    .stations-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 12px;
-    }
-
-    .station-card {
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .station-card:hover {
-      background: rgba(255, 255, 255, 0.12);
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-    .station-card.playing {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(168, 85, 247, 0.24));
-      border: 1.5px solid var(--accent);
-      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28);
-    }
-
-    .st-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: rgba(15, 23, 42, 0.65);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.35rem; flex-shrink: 0; overflow: hidden;
-    }
+    .station-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; transition: all 0.2s; }
+    .station-card:hover { background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+    .station-card.playing { background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(168,85,247,0.24)); border: 1.5px solid var(--accent); }
+    .st-icon { width: 44px; height: 44px; border-radius: 12px; background: rgba(15,23,42,0.65); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; flex-shrink: 0; overflow: hidden; }
     .st-icon img { width: 100%; height: 100%; object-fit: cover; }
-
     .st-details { flex: 1; min-width: 0; }
     .st-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .st-sub { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .st-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-    .icon-mini-btn {
-      background: transparent;
-      border: none;
-      padding: 5px;
-      font-size: 0.95rem;
-      border-radius: 8px;
-      color: var(--text-muted);
-      box-shadow: none;
-      backdrop-filter: none;
-    }
+    .st-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .icon-mini-btn { background: transparent; border: none; padding: 5px; font-size: 0.95rem; border-radius: 8px; color: var(--text-muted); backdrop-filter: none; }
     .icon-mini-btn:hover { background: rgba(255,255,255,0.14); color: #fff; transform: none; }
     .icon-mini-btn.fav.active { color: var(--gold); }
     .icon-mini-btn.del:hover { color: var(--red); }
 
-    /* OVERLAY PANNELLO TESTI */
-    .overlay-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 17, 0.86);
-      backdrop-filter: blur(18px);
-      z-index: 500;
-      display: none;
-      flex-direction: column;
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    .lyrics-modal-box {
-      max-width: 1150px;
-      width: 100%;
-      margin: auto;
-      background: rgba(20, 27, 45, 0.94);
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .lyrics-modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--glass-border);
-      padding-bottom: 14px;
-    }
-
-    .lyrics-modal-search {
-      display: flex;
-      gap: 8px;
-      flex: 1;
-      max-width: 520px;
-    }
-    .lyrics-modal-search input {
-      flex: 1;
-      background: rgba(0,0,0,0.35);
-      border: 1px solid var(--glass-border);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .song-info-box {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 0.88rem;
-      line-height: 1.5;
-      display: none;
-    }
-
-    .lyrics-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      max-height: 62vh;
-      overflow-y: auto;
-    }
-
-    .lyric-pane {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .lyric-pane h4 {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-    .lyric-content {
-      white-space: pre-wrap;
-      line-height: 1.7;
-      font-size: 0.96rem;
-      color: #f1f5f9;
-    }
-
-    /* ============================================================
-       SCREENSAVER A SCHERMO INTERO REALE (100dvh) + ANIMAZIONI
-       ============================================================ */
-    .screensaver-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100dvh;
-      z-index: 99999;
-      background: #050814;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: env(safe-area-inset-top, 24px) 28px env(safe-area-inset-bottom, 28px);
+    /* ================= VISTA SCREENSAVER: DESKCLOCK PRO INTEGRATO ================= */
+    #screensaver-view {
+      position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 900;
+      background: #09090b; display: none; align-items: center; justify-content: center;
       overflow: hidden;
     }
+    body.ss-active #screensaver-view { display: flex; }
 
-    /* Sfere luminose animate nello screensaver */
-    .ss-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.45;
-      pointer-events: none;
-      z-index: 0;
-      animation: floatOrb 16s ease-in-out infinite alternate;
+    #timer-progress-bar {
+      position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+      background: var(--accent-color); box-shadow: 0 0 15px var(--accent-color);
+      z-index: 920; transition: width 0.2s linear;
     }
-    .ss-orb-1 {
-      width: 420px; height: 420px;
-      background: var(--accent);
-      top: -10%; left: -8%;
-    }
-    .ss-orb-2 {
-      width: 480px; height: 480px;
-      background: var(--accent-2);
-      bottom: -15%; right: -10%;
-      animation-delay: -6s;
-    }
-    .ss-orb-3 {
-      width: 300px; height: 300px;
-      background: var(--green);
-      top: 35%; left: 45%;
-      opacity: 0.22;
-      animation-duration: 22s;
-    }
+    #bg-canvas, #bg-image-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 901; pointer-events: none; }
+    #bg-image-layer { background-size: cover; background-position: center; opacity: 0; transition: opacity 0.5s ease; filter: blur(4px) brightness(0.45); transform: scale(1.03); }
+    #bg-image-layer.visible { opacity: 1; }
 
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(45px, 35px) scale(1.12); }
-      100% { transform: translate(-30px, 55px) scale(0.95); }
+    #ss-exit-btn {
+      position: fixed; top: 18px; right: 20px; z-index: 930;
+      background: rgba(18, 18, 22, 0.78); border: 1px solid rgba(255,255,255,0.2);
+      transition: opacity 0.4s ease;
     }
+    body.idle #ss-exit-btn { opacity: 0; pointer-events: none; }
 
-    .ss-top, .ss-center, .ss-bottom-player {
-      position: relative;
-      z-index: 2;
+    /* Mini-player radio discreto dentro lo Screensaver */
+    #ss-radio-bar {
+      position: fixed; top: 18px; left: 20px; z-index: 930;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(18, 18, 22, 0.78); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.16); padding: 6px 12px;
+      border-radius: 999px; transition: opacity 0.4s ease;
+    }
+    body.idle #ss-radio-bar { opacity: 0.25; }
+    #ss-radio-name { font-size: 0.84rem; font-weight: 700; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    #clock-stage {
+      transform: translate(var(--shift-x), var(--shift-y)) scale(var(--clock-scale));
+      transition: transform 0.6s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 18px; z-index: 905; max-width: 96vw;
     }
 
-    .ss-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
+    #top-label {
+      font-size: clamp(0.85rem, 1.8vw, 1.25rem); letter-spacing: 0.14em; text-transform: uppercase;
+      opacity: 0.9; font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
     }
 
-    .ss-center {
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin: auto;
+    #weather-pill {
+      display: none; align-items: center; gap: 8px;
+      background: rgba(20, 20, 26, 0.72); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16); padding: 5px 14px; border-radius: 999px;
+      font-size: 0.8em; letter-spacing: 0.03em; text-transform: none; cursor: pointer;
     }
+    #weather-pill.visible { display: inline-flex; }
 
-    .ss-time {
-      font-size: clamp(5rem, 14vw, 10rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 0.95;
-      background: linear-gradient(135deg, #ffffff 35%, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-variant-numeric: tabular-nums;
-      filter: drop-shadow(0 10px 30px rgba(56, 189, 248, 0.25));
+    #almanac-line {
+      font-size: 0.92rem; color: rgba(255,255,255,0.72); font-style: italic;
+      text-align: center; max-width: 720px; display: none; padding: 0 12px;
     }
+    #almanac-line.visible { display: block; }
 
-    .ss-date {
-      font-size: clamp(1.15rem, 2.5vw, 1.8rem);
-      color: #cbd5e1;
-      text-transform: capitalize;
-      font-weight: 500;
-      letter-spacing: 0.02em;
+    /* Visualizzatore audio centrale opzionale */
+    #ss-audio-viz {
+      display: none; align-items: flex-end; justify-content: center; gap: 6px; height: 34px;
     }
+    #ss-audio-viz.visible { display: flex; }
+    #ss-audio-viz span { width: 5px; height: 8px; border-radius: 4px; background: var(--accent-color); opacity: 0.8; }
+    #ss-audio-viz.playing span { animation: wavePulse 0.95s ease-in-out infinite alternate; }
+    #ss-audio-viz.playing span:nth-child(2) { animation-delay: 0.15s; }
+    #ss-audio-viz.playing span:nth-child(3) { animation-delay: 0.3s; }
+    #ss-audio-viz.playing span:nth-child(4) { animation-delay: 0.45s; }
+    #ss-audio-viz.playing span:nth-child(5) { animation-delay: 0.2s; }
+    #ss-audio-viz.playing span:nth-child(6) { animation-delay: 0.35s; }
+    #ss-audio-viz.playing span:nth-child(7) { animation-delay: 0.1s; }
+    #ss-audio-viz.playing span:nth-child(8) { animation-delay: 0.25s; }
+    #ss-audio-viz.playing span:nth-child(9) { animation-delay: 0.4s; }
+    @keyframes wavePulse { 0% { height: 7px; opacity: 0.45; } 100% { height: 32px; opacity: 1; } }
 
-    /* Onda sonora animata centrale nello screensaver */
-    .ss-visualizer {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 36px;
-      margin-top: 10px;
-    }
-    .ss-visualizer span {
-      width: 5px;
-      height: 8px;
-      border-radius: 4px;
-      background: linear-gradient(to top, var(--accent), var(--accent-2));
-      transition: height 0.2s;
-    }
-    .ss-visualizer.active span {
-      animation: wavePulse 1.1s ease-in-out infinite alternate;
-    }
-    .ss-visualizer.active span:nth-child(1) { animation-delay: 0.0s; }
-    .ss-visualizer.active span:nth-child(2) { animation-delay: 0.15s; }
-    .ss-visualizer.active span:nth-child(3) { animation-delay: 0.3s; }
-    .ss-visualizer.active span:nth-child(4) { animation-delay: 0.45s; }
-    .ss-visualizer.active span:nth-child(5) { animation-delay: 0.2s; }
-    .ss-visualizer.active span:nth-child(6) { animation-delay: 0.35s; }
-    .ss-visualizer.active span:nth-child(7) { animation-delay: 0.1s; }
-    .ss-visualizer.active span:nth-child(8) { animation-delay: 0.25s; }
-    .ss-visualizer.active span:nth-child(9) { animation-delay: 0.4s; }
+    .digits-row { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 26px); font-family: var(--clock-font); position: relative; }
+    .time-unit { font-family: var(--clock-font); font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.25s ease; }
+    .digit-char { display: inline-flex; align-items: center; justify-content: center; width: var(--digit-width); text-align: center; }
+    .separator { font-size: clamp(3rem, 8vw, 7rem); font-weight: 700; color: var(--accent-color); opacity: 0.85; animation: pulseSep 1s infinite alternate; width: 0.42ch; display: flex; align-items: center; justify-content: center; }
+    @keyframes pulseSep { from { opacity: 0.35; } to { opacity: 1; } }
 
-    @keyframes wavePulse {
-      0% { height: 8px; opacity: 0.5; }
-      100% { height: 34px; opacity: 1; }
+    /* 13 STILI OROLOGIO */
+    .style-flip .time-unit {
+      background: linear-gradient(180deg, rgba(38,38,44,0.88) 0%, rgba(20,20,24,0.92) 50%, rgba(30,30,36,0.88) 50.5%, rgba(16,16,20,0.95) 100%);
+      backdrop-filter: blur(16px); border: 1px solid var(--card-border); border-radius: var(--card-radius);
+      width: clamp(110px, 22vw, 260px); height: clamp(130px, 26vw, 300px); font-size: clamp(4.2rem, 12.5vw, 11.5rem); font-weight: 800;
+      box-shadow: 0 22px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.14); overflow: hidden;
     }
+    .style-flip .time-unit::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(0,0,0,0.75); z-index: 3; }
+    .style-flip .flip-animate { animation: splitFlap3D 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes splitFlap3D { 0% { transform: perspective(700px) rotateX(-42deg) scaleY(0.92); filter: brightness(1.4); } 55% { transform: perspective(700px) rotateX(10deg) scaleY(1.01); } 100% { transform: perspective(700px) rotateX(0deg) scaleY(1); filter: brightness(1); } }
 
-    .ss-bottom-player {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(24px);
-      border-radius: 26px;
-      padding: 18px 26px;
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    }
+    .style-minimal .time-unit { width: calc(var(--digit-width) * 2.08); font-size: clamp(4.8rem, 15.5vw, 14.5rem); font-weight: 800; text-shadow: 0 4px 30px rgba(0,0,0,0.85), 0 0 40px color-mix(in srgb, var(--accent-color) 45%, transparent); }
+    .style-circle .time-unit { background: var(--card-bg); backdrop-filter: blur(16px); border: 4px solid var(--accent-color); border-radius: 50%; width: clamp(120px, 21vw, 250px); height: clamp(120px, 21vw, 250px); font-size: clamp(3.3rem, 8.8vw, 8.2rem); font-weight: 700; box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 30px color-mix(in srgb, var(--accent-color) 28%, transparent); }
+    .style-neon .time-unit { width: calc(var(--digit-width) * 2.12); font-size: clamp(4.8rem, 15vw, 14rem); font-weight: 800; color: #fff; -webkit-text-stroke: 2px var(--accent-color); text-shadow: 0 0 8px #fff, 0 0 20px var(--accent-color), 0 0 45px var(--accent-color); }
+    .style-led .time-unit { background: #0c0d10; border: 2px solid rgba(255,255,255,0.14); border-radius: var(--card-radius); width: clamp(110px, 22vw, 260px); height: clamp(130px, 26vw, 300px); font-size: clamp(4.2rem, 12.5vw, 11.5rem); font-weight: 800; color: var(--accent-color); text-shadow: 0 0 16px var(--accent-color); background-image: radial-gradient(rgba(255,255,255,0.08) 1.5px, transparent 1.5px); background-size: 8px 8px; }
+    .style-retro .time-unit { background: rgba(15,22,18,0.85); border: 2px solid color-mix(in srgb, var(--accent-color) 40%, transparent); border-radius: 12px; width: clamp(110px, 22vw, 260px); height: clamp(130px, 26vw, 300px); font-size: clamp(4rem, 12vw, 11rem); font-weight: 800; font-style: italic; color: var(--accent-color); text-shadow: 0 0 18px color-mix(in srgb, var(--accent-color) 65%, transparent); }
+    .style-glass .digits-row { background: rgba(255,255,255,0.06); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: clamp(18px,3.5vw,42px) clamp(32px,6vw,75px); box-shadow: 0 25px 60px rgba(0,0,0,0.55); }
+    .style-glass .time-unit { width: calc(var(--digit-width) * 2.08); font-size: clamp(4.2rem, 13vw, 12rem); font-weight: 800; }
+    .style-outline .time-unit { width: calc(var(--digit-width) * 2.12); font-size: clamp(4.8rem, 15.5vw, 14.5rem); font-weight: 800; color: transparent; -webkit-text-stroke: 3px var(--accent-color); }
+    .style-cyber .time-unit { width: calc(var(--digit-width) * 2.12); font-size: clamp(4.8rem, 15vw, 14rem); font-weight: 800; color: #fff; text-shadow: -4px 0 #ff0055, 4px 0 var(--accent-color); }
+    .style-brutal .time-unit { background: var(--accent-color); color: #09090b; border-radius: var(--card-radius); width: clamp(110px, 22vw, 260px); height: clamp(130px, 26vw, 300px); font-size: clamp(4.4rem, 13vw, 12rem); font-weight: 900; box-shadow: 10px 10px 0 rgba(255,255,255,0.18); }
 
-    /* MODALI PICCOLI (MODIFICA / AGGIUNGI / IMPOSTAZIONI) */
-    .small-modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
-      display: none; align-items: center; justify-content: center; z-index: 600; padding: 16px;
+    #analog-wrapper { display: none; position: relative; width: clamp(250px,44vw,430px); height: clamp(250px,44vw,430px); border-radius: 50%; background: var(--card-bg); backdrop-filter: blur(18px); border: 4px solid var(--accent-color); align-items: center; justify-content: center; }
+    .style-analog #analog-wrapper { display: flex; }
+    .style-analog #digits-container { position: absolute; bottom: 22%; gap: 4px; background: rgba(0,0,0,0.45); padding: 4px 12px; border-radius: 999px; }
+    .style-analog .time-unit { font-size: clamp(1.1rem,2.2vw,1.6rem); width: auto; }
+    .style-analog .digit-char { width: 0.72ch; }
+    .style-analog .separator { font-size: clamp(1.1rem,2.2vw,1.6rem); width: 0.35ch; }
+    .clock-hand { position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center; border-radius: 999px; }
+    #hand-hour { width: 7px; height: 26%; background: var(--text-color); margin-left: -3.5px; }
+    #hand-min { width: 4.5px; height: 37%; background: var(--text-color); opacity: 0.9; margin-left: -2.25px; }
+    #hand-sec { width: 2px; height: 42%; background: var(--accent-color); margin-left: -1px; }
+    #analog-center-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent-color); z-index: 5; }
+
+    #rings-wrapper { display: none; position: relative; width: clamp(260px,46vw,450px); height: clamp(260px,46vw,450px); align-items: center; justify-content: center; }
+    .style-rings #rings-wrapper { display: flex; }
+    #rings-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 14; }
+    .ring-prog { fill: none; stroke-linecap: round; stroke-width: 14; transition: stroke-dashoffset 0.25s ease; }
+    .style-rings #digits-container { position: absolute; gap: 4px; }
+    .style-rings .time-unit { font-size: clamp(2.1rem,4.5vw,3.6rem); width: auto; font-weight: 800; }
+    .style-rings .digit-char { width: 0.72ch; }
+    .style-rings .separator { font-size: clamp(2rem,4.2vw,3.4rem); width: 0.35ch; }
+
+    #word-clock-box { display: none; text-align: center; font-family: var(--clock-font); font-size: clamp(2.2rem,5.5vw,4.8rem); font-weight: 800; line-height: 1.25; max-width: 85vw; text-transform: uppercase; }
+    #word-clock-box .word-highlight { color: var(--accent-color); }
+    .style-words #word-clock-box { display: block; }
+    .style-words #digits-container { display: none !important; }
+
+    .only-seconds .time-unit { width: clamp(220px,42vw,460px); height: clamp(220px,42vw,460px); font-size: clamp(7.5rem,23vw,21rem); }
+    .style-minimal.only-seconds .time-unit, .style-neon.only-seconds .time-unit, .style-outline.only-seconds .time-unit, .style-cyber.only-seconds .time-unit { width: calc(var(--digit-width) * 2.15); height: auto; }
+
+    #mini-status-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+    .mini-pill { position: relative; overflow: hidden; background: rgba(20,20,25,0.75); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; padding: 8px 18px; display: flex; align-items: center; gap: 8px; font-size: clamp(0.84rem,1.4vw,1rem); font-weight: 600; cursor: pointer; }
+    .mini-pill .pill-accent { color: var(--accent-color); font-weight: 800; }
+    .mini-pill-bar { position: absolute; bottom: 0; left: 0; height: 2.5px; background: var(--accent-color); }
+
+    #tool-subbar { display: none; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; background: rgba(18,18,22,0.86); backdrop-filter: blur(12px); padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); }
+    #tool-subbar.visible { display: flex; }
+    #laps-list { display: flex; gap: 10px; font-size: 0.85rem; opacity: 0.85; }
+
+    #controls-bar {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(18,18,22,0.92); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; max-width: 98vw; z-index: 940; box-shadow: 0 15px 40px rgba(0,0,0,0.72);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-    .small-modal {
-      background: #141b2d; border: 1px solid var(--glass-border);
-      padding: 22px; border-radius: 20px; width: 450px; max-width: 100%;
-      display: flex; flex-direction: column; gap: 10px;
+    body.idle #controls-bar { opacity: 0; transform: translate(-50%, 25px); pointer-events: none; }
+    .ctrl-group { display: flex; align-items: center; gap: 4px; padding-right: 6px; border-right: 1px solid rgba(255,255,255,0.12); }
+    .ctrl-group:last-child { border-right: none; padding-right: 0; }
+    #controls-bar button, #controls-bar select, #controls-bar input[type="number"], #controls-bar input[type="time"], #controls-bar input[type="text"] {
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 7px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; backdrop-filter: none; transform: none;
     }
-    .small-modal input {
-      width: 100%; background: rgba(0,0,0,0.38); border: 1px solid var(--glass-border);
-      color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; outline: none;
+    #controls-bar select option { background: #18181b; color: #fff; }
+    .color-dot { width: 16px; height: 16px; border-radius: 50%; padding: 0; border: 2px solid rgba(255,255,255,0.25); }
+    .color-dot.active { transform: scale(1.22); border-color: #fff; }
+    input[type="color"] { width: 20px; height: 20px; border: none; background: transparent; cursor: pointer; padding: 0; }
+    .hidden-input { display: none; }
+
+    /* OVERLAY ALLARME */
+    #alert-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(14px);
+      z-index: 1200; display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; text-align: center; padding: 20px;
     }
-    .small-modal input:focus { border-color: var(--accent); }
+    #alert-overlay.active { display: flex; }
+    #alert-title { font-size: clamp(2rem,5vw,3.8rem); font-weight: 800; color: var(--accent-color); }
+
+    /* POPUP METEO */
+    #weather-modal {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+      background: rgba(18,18,22,0.95); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px; padding: 12px 16px; display: none; align-items: center; gap: 8px; z-index: 1100;
+    }
+    #weather-modal.open { display: flex; }
+
+    /* OVERLAY TESTI */
+    .overlay-backdrop {
+      position: fixed; inset: 0; background: rgba(5,8,17,0.88); backdrop-filter: blur(18px);
+      z-index: 1000; display: none; flex-direction: column; padding: 20px; overflow-y: auto;
+    }
+    .lyrics-modal-box {
+      max-width: 1150px; width: 100%; margin: auto; background: rgba(20,27,45,0.95);
+      border: 1px solid var(--glass-border); border-radius: 22px; padding: 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .lyrics-modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--glass-border); padding-bottom: 14px; }
+    .lyrics-modal-search { display: flex; gap: 8px; flex: 1; max-width: 520px; }
+    .lyrics-modal-search input { flex: 1; background: rgba(0,0,0,0.35); border: 1px solid var(--glass-border); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 0.92rem; outline: none; }
+    .song-info-box { background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 12px 16px; border-radius: 14px; font-size: 0.88rem; display: none; }
+    .lyrics-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-height: 62vh; overflow-y: auto; }
+    .lyric-pane { background: rgba(0,0,0,0.28); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; }
+    .lyric-pane h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 12px; }
+    .lyric-content { white-space: pre-wrap; line-height: 1.7; font-size: 0.96rem; color: #f1f5f9; }
+
+    /* MODALI PICCOLI */
+    .small-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 1050; padding: 16px; }
+    .small-modal { background: #141b2d; border: 1px solid var(--glass-border); padding: 22px; border-radius: 20px; width: 460px; max-width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .small-modal input { width: 100%; background: rgba(0,0,0,0.38); border: 1px solid var(--glass-border); color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 0.9rem; outline: none; }
     .small-modal label { font-size: 0.82rem; font-weight: 600; color: var(--accent); margin-top: 2px; }
-
-    .emoji-picker-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .emoji-opt {
-      padding: 6px 9px;
-      font-size: 1.1rem;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid transparent;
-      cursor: pointer;
-    }
-    .emoji-opt:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); }
+    .emoji-picker-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .emoji-opt { padding: 6px 9px; font-size: 1.1rem; border-radius: 8px; background: rgba(255,255,255,0.08); cursor: pointer; }
 
     @media (max-width: 850px) {
       .hero-grid { grid-template-columns: 1fr; padding: 14px; }
@@ -711,172 +389,314 @@
 </head>
 <body class="theme-puglia">
 
-  <!-- HEADER -->
-  <header>
-    <div class="brand">
-      <div class="brand-icon">📻</div>
-      <div>Music & Radio Desk <span style="font-size:0.75rem; color:var(--accent); font-weight:600;">v6</span></div>
-    </div>
-    <div class="top-actions">
-      <button class="btn-glow" onclick="openScreensaver()">🖥️ Screensaver</button>
-      <button onclick="openStationEditor(null)">➕ Aggiungi Radio</button>
-      <button onclick="openSettings()">⚙️ Impostazioni</button>
-    </div>
-  </header>
+  <!-- ================= 1. VISTA PRINCIPALE RADIO ================= -->
+  <div id="radio-app-view">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">📻</div>
+        <div>Music & Radio Desk <span style="font-size:0.74rem; color:var(--accent);">+ DeskClock Pro</span></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn-glow" onclick="openScreensaver()">🖥️ Screensaver Orologio</button>
+        <button onclick="openStationEditor(null)">➕ Aggiungi Radio</button>
+        <button onclick="openSettings()">⚙️ Impostazioni</button>
+      </div>
+    </header>
 
-  <!-- HERO: OROLOGIO + PLAYER PRINCIPALE -->
-  <section class="hero-grid">
-    <div class="clock-card">
-      <div class="clock-time"><span id="clockHM">00:00</span><span class="clock-seconds" id="clockSec">:00</span></div>
-      <div class="clock-date" id="clockDate">Mercoledì 16 Dicembre 2026</div>
-    </div>
+    <section class="hero-grid">
+      <div class="clock-card">
+        <div class="clock-time"><span id="clockHM">00:00</span><span class="clock-seconds" id="clockSec">:00</span></div>
+        <div class="clock-date" id="clockDate">--</div>
+        <div class="hero-alarm-badge" id="heroAlarmBadge" onclick="openScreensaver('alarm')">⏰ --</div>
+      </div>
 
-    <div class="player-hero-card">
-      <div class="player-top-row">
-        <div class="station-badge-box">
-          <div class="hero-logo" id="heroLogo">📻</div>
-          <div style="min-width:0;">
-            <div class="hero-station-title" id="heroStationName">Scegli una radio</div>
-            <div class="hero-status-row">
-              <div class="eq-bars" id="heroEq"><span></span><span></span><span></span><span></span></div>
-              <span id="heroStatus">Pronto all'ascolto</span>
+      <div class="player-hero-card">
+        <div class="player-top-row">
+          <div class="station-badge-box">
+            <div class="hero-logo" id="heroLogo">📻</div>
+            <div style="min-width:0;">
+              <div class="hero-station-title" id="heroStationName">Scegli una radio</div>
+              <div class="hero-status-row">
+                <div class="eq-bars" id="heroEq"><span></span><span></span><span></span><span></span></div>
+                <span id="heroStatus">Pronto all'ascolto</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="main-controls">
+            <button onclick="stepStation(-1)" title="Radio precedente">⏮</button>
+            <button class="big-play-btn" id="heroPlayBtn" onclick="togglePlay()">▶</button>
+            <button onclick="stepStation(1)" title="Radio successiva">⏭</button>
+            <button id="heroMicBtn" onclick="recognizeFromMic()">🎙️ Riconosci</button>
+            <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.25); padding:6px 10px; border-radius:12px;">
+              <span id="muteBtn" style="cursor:pointer;" onclick="toggleMute()">🔊</span>
+              <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.85" oninput="setVolume(this.value)" style="width:78px; accent-color:var(--accent);" />
             </div>
           </div>
         </div>
 
-        <div class="main-controls">
-          <button class="big-play-btn" id="heroPlayBtn" onclick="togglePlay()">▶</button>
-          <button id="heroMicBtn" onclick="recognizeFromMic()">🎙️ Riconosci</button>
-          <div style="display:flex; align-items:center; gap:6px; background:rgba(0,0,0,0.25); padding:7px 12px; border-radius:12px;">
-            <span>🔊</span>
-            <input type="range" id="volSlider" min="0" max="1" step="0.02" value="0.85" oninput="setVolume(this.value)" style="width:85px; accent-color:var(--accent);" />
+        <div class="player-bottom-row">
+          <div class="now-playing-pill">
+            <span>🎵 In onda:</span>
+            <strong id="liveTrackText" style="color:var(--gold); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Avvia una radio...</strong>
+            <button onclick="fetchLiveRadioMetadata(true)" style="padding:4px 8px; font-size:0.75rem;">🔄</button>
+            <button class="btn-green" id="openLiveLyricsBtn" style="padding:5px 10px; font-size:0.76rem; display:none;" onclick="openLyricsForLiveSong()">📄 Testo</button>
+          </div>
+
+          <div class="single-lyrics-trigger">
+            <span>🔍</span>
+            <input type="text" id="quickSongSearch" placeholder="Cerca testo canzone..." onkeydown="if(event.key==='Enter') openLyricsPanelWithQuery()" />
+            <button class="btn-glow" style="padding:6px 11px; font-size:0.78rem;" onclick="openLyricsPanelWithQuery()">Apri</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="radio-section">
+      <div class="radio-toolbar">
+        <div class="genre-pills" id="genrePills">
+          <span class="pill active" onclick="setCategory('all', 'theme-puglia', this)">🇮🇹 Tutte (<span id="countAll">0</span>)</span>
+          <span class="pill" onclick="setCategory('puglia', 'theme-puglia', this)">📍 Puglia & Locali</span>
+          <span class="pill" onclick="setCategory('fav', 'theme-puglia', this)">⭐ Preferite</span>
+          <span class="pill" onclick="setCategory('dance', 'theme-dance', this)">🎧 Dance</span>
+          <span class="pill" onclick="setCategory('90s', 'theme-90s', this)">📼 '90</span>
+          <span class="pill" onclick="setCategory('80s', 'theme-80s', this)">🕹️ '80</span>
+          <span class="pill" onclick="setCategory('00s', 'theme-90s', this)">💿 2000</span>
+          <span class="pill" onclick="setCategory('italian', 'theme-italian', this)">🎸 Italiana</span>
+          <span class="pill" onclick="setCategory('chill', 'theme-chill', this)">🌊 Chill</span>
+        </div>
+
+        <div class="radio-filters-right">
+          <button id="remoteModeBtn" onclick="toggleRemoteMode()" title="Griglia a icone grandi tipo telecomando">📱 Telecomando</button>
+          <select class="sort-select" id="sortSelect" onchange="filterStations()">
+            <option value="default">Ordine: Predefinito</option>
+            <option value="az">Ordine: A → Z</option>
+            <option value="za">Ordine: Z → A</option>
+            <option value="favFirst">Ordine: Preferite prima</option>
+          </select>
+          <div class="search-radio-box">
+            <span>🔎</span>
+            <input type="text" id="radioFilterInput" placeholder="Cerca radio..." oninput="onRadioSearchInput()" />
           </div>
         </div>
       </div>
 
-      <div class="player-bottom-row">
-        <div class="now-playing-pill">
-          <span>🎵 In onda:</span>
-          <strong id="liveTrackText" style="color:var(--gold); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Avvia una radio...</strong>
-          <button onclick="fetchLiveRadioMetadata(true)" style="padding:4px 8px; font-size:0.76rem;" title="Aggiorna titolo">🔄</button>
-          <button class="btn-green" id="openLiveLyricsBtn" style="padding:5px 11px; font-size:0.78rem; display:none;" onclick="openLyricsForLiveSong()">📄 Testo & Traduzione</button>
-        </div>
+      <div class="stations-grid" id="stationsGrid"></div>
+    </section>
+  </div>
 
-        <div class="single-lyrics-trigger">
-          <span>🔍</span>
-          <input type="text" id="quickSongSearch" placeholder="Cerca testo canzone..." onkeydown="if(event.key==='Enter') openLyricsPanelWithQuery()" />
-          <button class="btn-glow" style="padding:6px 12px; font-size:0.8rem;" onclick="openLyricsPanelWithQuery()">Apri Testo</button>
-        </div>
-      </div>
+  <!-- ================= 2. VISTA SCREENSAVER (DESKCLOCK PRO) ================= -->
+  <div id="screensaver-view">
+    <div id="timer-progress-bar"></div>
+    <div id="bg-image-layer"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="ss-radio-bar">
+      <button onclick="stepStation(-1)" title="Radio precedente" style="padding:4px 8px;">◀</button>
+      <button id="ssPlayBtn" onclick="togglePlay()" style="padding:4px 10px;">▶</button>
+      <span id="ss-radio-name">Nessuna radio</span>
+      <button onclick="stepStation(1)" title="Radio successiva" style="padding:4px 8px;">▶</button>
     </div>
-  </section>
 
-  <!-- SEZIONE RADIO -->
-  <section class="radio-section">
-    <div class="radio-toolbar">
-      <div class="genre-pills" id="genrePills">
-        <span class="pill active" onclick="setCategory('all', 'theme-puglia', this)">🇮🇹 Tutte (<span id="countAll">0</span>)</span>
-        <span class="pill" onclick="setCategory('puglia', 'theme-puglia', this)">📍 Puglia & Locali</span>
-        <span class="pill" onclick="setCategory('fav', 'theme-puglia', this)">⭐ Preferite</span>
-        <span class="pill" onclick="setCategory('dance', 'theme-dance', this)">🎧 Dance / Club</span>
-        <span class="pill" onclick="setCategory('90s', 'theme-90s', this)">📼 Anni '90</span>
-        <span class="pill" onclick="setCategory('80s', 'theme-80s', this)">🕹️ Anni '80</span>
-        <span class="pill" onclick="setCategory('00s', 'theme-90s', this)">💿 Anni 2000</span>
-        <span class="pill" onclick="setCategory('italian', 'theme-italian', this)">🎸 Solo Italiana</span>
-        <span class="pill" onclick="setCategory('chill', 'theme-chill', this)">🌊 Relax / Chill</span>
+    <button id="ss-exit-btn" onclick="closeScreensaver()">✕ Torna alle Radio</button>
+
+    <main id="clock-stage">
+      <div id="top-label">
+        <span id="date-display">--</span>
+        <span id="weather-pill" title="Clicca per cambiare località">📍 --</span>
       </div>
 
-      <div class="radio-filters-right">
-        <select class="sort-select" id="sortSelect" onchange="filterStations()">
-          <option value="default">Ordine: Predefinito</option>
-          <option value="az">Ordine: A → Z</option>
-          <option value="za">Ordine: Z → A</option>
-          <option value="favFirst">Ordine: Preferite prima</option>
+      <div id="almanac-line"></div>
+
+      <div id="analog-wrapper">
+        <div class="clock-hand" id="hand-hour"></div>
+        <div class="clock-hand" id="hand-min"></div>
+        <div class="clock-hand" id="hand-sec"></div>
+        <div id="analog-center-dot"></div>
+      </div>
+
+      <div id="rings-wrapper">
+        <svg id="rings-svg" viewBox="0 0 300 300">
+          <circle class="ring-track" cx="150" cy="150" r="82" />
+          <circle class="ring-prog" id="ring-h" cx="150" cy="150" r="82" stroke="var(--accent-color)" stroke-dasharray="515" stroke-dashoffset="515" opacity="0.55" />
+          <circle class="ring-track" cx="150" cy="150" r="108" />
+          <circle class="ring-prog" id="ring-m" cx="150" cy="150" r="108" stroke="var(--accent-color)" stroke-dasharray="678" stroke-dashoffset="678" opacity="0.8" />
+          <circle class="ring-track" cx="150" cy="150" r="134" />
+          <circle class="ring-prog" id="ring-s" cx="150" cy="150" r="134" stroke="var(--accent-color)" stroke-dasharray="842" stroke-dashoffset="842" />
+        </svg>
+      </div>
+
+      <div id="word-clock-box"></div>
+
+      <div class="digits-row" id="digits-container">
+        <div class="time-unit" id="unit-1"><span class="digit-char">0</span><span class="digit-char">0</span></div>
+        <div class="separator" id="sep-1">:</div>
+        <div class="time-unit" id="unit-2"><span class="digit-char">0</span><span class="digit-char">0</span></div>
+        <div class="separator" id="sep-2">:</div>
+        <div class="time-unit" id="unit-3"><span class="digit-char">0</span><span class="digit-char">0</span></div>
+      </div>
+
+      <div id="ss-audio-viz"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+      <div id="mini-status-dock"></div>
+      <div id="tool-subbar"></div>
+      <div id="laps-list"></div>
+    </main>
+
+    <div id="controls-bar">
+      <div class="ctrl-group">
+        <button class="app-mode-btn active-pill" data-app="clock">Orologio</button>
+        <button class="app-mode-btn" data-app="timer">Timer</button>
+        <button class="app-mode-btn" data-app="stopwatch">Cronometro</button>
+        <button class="app-mode-btn" data-app="alarm">Sveglia</button>
+      </div>
+
+      <div class="ctrl-group">
+        <select id="style-select">
+          <option value="style-flip">Flip 3D</option>
+          <option value="style-minimal">Minimal</option>
+          <option value="style-circle">Cerchio</option>
+          <option value="style-neon">Neon Tube</option>
+          <option value="style-led">LED Matrix</option>
+          <option value="style-retro">7-Seg Retro</option>
+          <option value="style-glass">Vetro Pillola</option>
+          <option value="style-analog">Analogico</option>
+          <option value="style-rings">Anelli</option>
+          <option value="style-outline">Outline</option>
+          <option value="style-cyber">Cyber Glitch</option>
+          <option value="style-brutal">Brutalista</option>
+          <option value="style-words">A Parole</option>
         </select>
+        <select id="font-select">
+          <option value="'Inter', sans-serif">Moderno</option>
+          <option value="'Orbitron', sans-serif">Sci-Fi</option>
+          <option value="'Chakra Petch', sans-serif">Sportivo</option>
+          <option value="'JetBrains Mono', monospace">Mono</option>
+          <option value="'Bebas Neue', sans-serif">Bold</option>
+          <option value="'Playfair Display', serif">Serif</option>
+          <option value="'Quicksand', sans-serif">Tondo</option>
+          <option value="'Silkscreen', monospace">Pixel</option>
+        </select>
+      </div>
 
-        <div class="search-radio-box">
-          <span>🔎</span>
-          <input type="text" id="radioFilterInput" placeholder="Cerca radio..." oninput="onRadioSearchInput()" />
-        </div>
+      <div class="ctrl-group" id="clock-format-group">
+        <select id="display-mode">
+          <option value="hms">H:M:S</option>
+          <option value="hm">H:M</option>
+          <option value="s">Solo Sec</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <select id="bg-mode">
+          <option value="oled">OLED</option>
+          <option value="stars" selected>Stelle</option>
+          <option value="aurora">Aurora</option>
+          <option value="constellation">Costellazioni</option>
+          <option value="waves">Onde</option>
+          <option value="pulsar">Radar</option>
+          <option value="dna">DNA</option>
+          <option value="fireflies">Lucciole</option>
+          <option value="warp">Warp</option>
+          <option value="hex">Alveare</option>
+          <option value="matrix">Matrix</option>
+          <option value="embers">Braci</option>
+          <option value="snow">Neve</option>
+          <option value="bokeh">Bokeh</option>
+          <option value="sunset">Respiro</option>
+          <option value="rain">Pioggia</option>
+          <option value="grid">Griglia</option>
+        </select>
+        <button id="upload-bg-btn" title="Foto sfondo">🖼️</button>
+        <input type="file" id="custom-bg-input" class="hidden-input" accept="image/*" />
+      </div>
+
+      <div class="ctrl-group">
+        <select id="ambient-select" title="Mixer Ambient + Radio">
+          <option value="off">🎧 Amb: Off</option>
+          <option value="rain">🎧 Pioggia</option>
+          <option value="fire">🎧 Camino</option>
+          <option value="white">🎧 Bianco</option>
+        </select>
+        <select id="sound-select" title="Suoneria sveglia">
+          <option value="digital">🔔 Bip</option>
+          <option value="zen">🔔 Zen</option>
+          <option value="soft">🔔 Soft</option>
+          <option value="radar">🔔 Radar</option>
+          <option value="radio">📻 Usa Radio</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="toggle-shape">Tondi</button>
+        <button class="color-dot active" style="background:#38bdf8" data-accent="#38bdf8" data-text="#f4f4f5"></button>
+        <button class="color-dot" style="background:#ef4444" data-accent="#ef4444" data-text="#fee2e2"></button>
+        <button class="color-dot" style="background:#facc15" data-accent="#facc15" data-text="#fef9c3"></button>
+        <button class="color-dot" style="background:#22c55e" data-accent="#22c55e" data-text="#dcfce7"></button>
+        <button class="color-dot" style="background:#ffffff" data-accent="#ffffff" data-text="#ffffff"></button>
+        <input type="color" id="custom-color-picker" value="#38bdf8" />
+      </div>
+
+      <div class="ctrl-group">
+        <button class="preset-btn active-pill" data-slot="0">S1</button>
+        <button class="preset-btn" data-slot="1">S2</button>
+        <button class="preset-btn" data-slot="2">S3</button>
+        <button class="preset-btn" data-slot="3">S4</button>
+        <button id="save-preset-btn" title="Salva preset">💾</button>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="viz-toggle-btn" title="Visualizzatore audio">📊</button>
+        <button id="almanac-toggle-btn" title="Citazione / Almanacco">💬</button>
+        <button id="weather-btn" title="Meteo Oggi/Domani">🌡️</button>
+        <button id="burnin-btn" title="Anti-Burn-In">🛡️</button>
+        <button id="night-mode-btn" title="Modalità Notte">🌙</button>
+        <button id="scale-down">A-</button>
+        <button id="scale-up">A+</button>
+        <button id="fullscreen-btn" title="Schermo intero (F)">⛶</button>
       </div>
     </div>
+  </div>
 
-    <div class="stations-grid" id="stationsGrid"></div>
-  </section>
+  <!-- POPUP METEO -->
+  <div id="weather-modal">
+    <span style="font-size:0.85rem;">📍 Località:</span>
+    <input type="text" id="city-input" placeholder="Es. Manfredonia" />
+    <button id="save-city-btn" class="active-pill">Cerca</button>
+    <button id="close-city-btn">✕</button>
+  </div>
 
-  <!-- PANNELLO OVERLAY TESTI & TRADUZIONE -->
+  <!-- OVERLAY SVEGLIA / TIMER -->
+  <div id="alert-overlay">
+    <div id="alert-title">⏰ TEMPO SCADUTO!</div>
+    <div id="alert-subtitle" style="opacity:0.85; font-size:1.2rem;">Sveglia / Timer</div>
+    <div style="display:flex; gap:12px;">
+      <button id="alert-stop-btn" class="btn-glow" style="padding:12px 26px; font-size:1rem;">Ferma Suono</button>
+      <button id="alert-snooze-btn" style="padding:12px 22px; font-size:1rem;">+5 Minuti</button>
+    </div>
+  </div>
+
+  <!-- OVERLAY TESTI & TRADUZIONE -->
   <div class="overlay-backdrop" id="lyricsOverlay">
     <div class="lyrics-modal-box">
       <div class="lyrics-modal-header">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-size:1.4rem;">📖</span>
-          <div>
-            <div id="modalSongTitle" style="font-size:1.15rem; font-weight:800; color:var(--accent);">Testo & Traduzione</div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">Testo originale, informazioni sul brano e traduzione</div>
-          </div>
+        <div>
+          <div id="modalSongTitle" style="font-size:1.15rem; font-weight:800; color:var(--accent);">Testo & Traduzione</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">Originale, info brano e traduzione</div>
         </div>
-
         <div class="lyrics-modal-search">
-          <input type="text" id="modalSongInput" placeholder="Cerca un'altra canzone..." onkeydown="if(event.key==='Enter') searchSongInsideModal()" />
+          <input type="text" id="modalSongInput" placeholder="Cerca canzone..." onkeydown="if(event.key==='Enter') searchSongInsideModal()" />
           <button class="btn-glow" onclick="searchSongInsideModal()">Trova</button>
         </div>
-
         <div style="display:flex; gap:8px;">
           <button onclick="speakTranslation()">🔊 Ascolta</button>
           <button style="background:rgba(244,63,94,0.2); border-color:var(--red);" onclick="closeLyricsOverlay()">✕ Chiudi</button>
         </div>
       </div>
-
       <div class="song-info-box" id="modalInfoBanner"></div>
-
       <div class="lyrics-columns">
-        <div class="lyric-pane">
-          <h4>Testo Originale</h4>
-          <div class="lyric-content" id="modalOriginalLyrics">Caricamento...</div>
-        </div>
-        <div class="lyric-pane">
-          <h4 id="modalCol2Header">Traduzione in Italiano</h4>
-          <div class="lyric-content" id="modalTranslatedLyrics">In attesa...</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SCREENSAVER A SCHERMO INTERO REALE & ANIMATO (SENZA NOME CANZONE) -->
-  <div class="screensaver-overlay" id="screensaverOverlay">
-    <div class="ss-orb ss-orb-1"></div>
-    <div class="ss-orb ss-orb-2"></div>
-    <div class="ss-orb ss-orb-3"></div>
-
-    <div class="ss-top">
-      <div style="font-weight:700; color:var(--accent); display:flex; align-items:center; gap:8px; font-size:0.95rem;">
-        <span>📻 Music & Radio Desk</span>
-      </div>
-      <button onclick="closeScreensaver()">✕ Esci da Screensaver</button>
-    </div>
-
-    <div class="ss-center">
-      <div class="ss-time" id="ssClock">00:00</div>
-      <div class="ss-date" id="ssDate">Mercoledì 16 Dicembre 2026</div>
-      <div class="ss-visualizer" id="ssVisualizer">
-        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </div>
-
-    <div class="ss-bottom-player">
-      <div style="display:flex; align-items:center; gap:14px; min-width:0; flex:1;">
-        <div class="hero-logo" id="ssLogo" style="width:54px; height:54px;">📻</div>
-        <div style="min-width:0;">
-          <div id="ssStationName" style="font-size:1.25rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nessuna radio attiva</div>
-          <div style="display:flex; align-items:center; gap:8px; margin-top:4px; font-size:0.84rem; color:var(--accent);">
-            <div class="eq-bars" id="ssEq"><span></span><span></span><span></span><span></span></div>
-            <span id="ssStatusText">Pronto all'ascolto</span>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:flex; align-items:center; gap:12px;">
-        <button class="big-play-btn" id="ssPlayBtn" onclick="togglePlay()">▶</button>
+        <div class="lyric-pane"><h4>Testo Originale</h4><div class="lyric-content" id="modalOriginalLyrics">Caricamento...</div></div>
+        <div class="lyric-pane"><h4 id="modalCol2Header">Traduzione in Italiano</h4><div class="lyric-content" id="modalTranslatedLyrics">In attesa...</div></div>
       </div>
     </div>
   </div>
@@ -886,51 +706,47 @@
     <div class="small-modal">
       <h3 id="editorModalTitle">➕ Aggiungi Radio</h3>
       <input type="hidden" id="editStationId" />
-
-      <label>Nome della Radio</label>
+      <label>Nome Radio</label>
       <input type="text" id="editStName" placeholder="Es. Love FM" />
-
       <label>Link Streaming (HTTPS / MP3 / AAC / M3U8)</label>
       <input type="text" id="editStUrl" placeholder="https://..." />
-
-      <label>Icona (scegli un'emoji oppure incolla URL immagine logo)</label>
-      <input type="text" id="editStIcon" placeholder="📻 oppure https://.../logo.png" />
+      <label>Icona (emoji o URL immagine)</label>
+      <input type="text" id="editStIcon" placeholder="📻" />
       <div class="emoji-picker-row">
-        <span class="emoji-opt" onclick="pickEmoji('📻')">📻</span>
-        <span class="emoji-opt" onclick="pickEmoji('❤️')">❤️</span>
-        <span class="emoji-opt" onclick="pickEmoji('🐬')">🐬</span>
-        <span class="emoji-opt" onclick="pickEmoji('☀️')">☀️</span>
-        <span class="emoji-opt" onclick="pickEmoji('🎧')">🎧</span>
-        <span class="emoji-opt" onclick="pickEmoji('🕺')">🕺</span>
-        <span class="emoji-opt" onclick="pickEmoji('🎸')">🎸</span>
-        <span class="emoji-opt" onclick="pickEmoji('🌊')">🌊</span>
-        <span class="emoji-opt" onclick="pickEmoji('🔥')">🔥</span>
-        <span class="emoji-opt" onclick="pickEmoji('⭐')">⭐</span>
-        <span class="emoji-opt" onclick="pickEmoji('🇮🇹')">🇮🇹</span>
-        <span class="emoji-opt" onclick="pickEmoji('🎶')">🎶</span>
+        <span class="emoji-opt" onclick="pickEmoji('📻')">📻</span><span class="emoji-opt" onclick="pickEmoji('❤️')">❤️</span>
+        <span class="emoji-opt" onclick="pickEmoji('🐬')">🐬</span><span class="emoji-opt" onclick="pickEmoji('☀️')">☀️</span>
+        <span class="emoji-opt" onclick="pickEmoji('🎧')">🎧</span><span class="emoji-opt" onclick="pickEmoji('🕺')">🕺</span>
+        <span class="emoji-opt" onclick="pickEmoji('🎸')">🎸</span><span class="emoji-opt" onclick="pickEmoji('🌊')">🌊</span>
+        <span class="emoji-opt" onclick="pickEmoji('🔥')">🔥</span><span class="emoji-opt" onclick="pickEmoji('⭐')">⭐</span>
       </div>
-
-      <label>Tag / Genere (es. puglia, dance, 90s, 80s, italian, chill)</label>
+      <label>Tag / Genere</label>
       <input type="text" id="editStTags" placeholder="puglia locali pop" />
-
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
         <button onclick="document.getElementById('stationEditorModal').style.display='none'">Annulla</button>
-        <button class="btn-glow" onclick="saveStationEdit()">Salva Radio</button>
+        <button class="btn-glow" onclick="saveStationEdit()">Salva</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL IMPOSTAZIONI -->
+  <!-- MODAL IMPOSTAZIONI & BACKUP JSON -->
   <div class="small-modal-backdrop" id="settingsModal">
     <div class="small-modal">
-      <h3>⚙️ Impostazioni & Chiavi API</h3>
-      <label>1. Chiave Google Gemini (Traduzioni & Info Brano)</label>
+      <h3>⚙️ Impostazioni, API & Backup</h3>
+      <label>1. Chiave API Google Gemini</label>
       <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
-      <label>2. Chiave AudD.io (Riconoscimento dal microfono)</label>
+      <label>2. Chiave API AudD.io (Microfono)</label>
       <input type="password" id="auddKeyInput" placeholder="Token AudD.io..." />
+      <label style="display:flex; align-items:center; gap:8px; color:#fff; margin-top:8px;">
+        <input type="checkbox" id="autoNightCheck" style="width:auto;" /> Tema Notte automatico (22:00 – 07:00)
+      </label>
       <hr style="border-color:var(--glass-border); margin:6px 0;" />
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button style="flex:1; justify-content:center;" onclick="exportBackupJSON()">⬇ Esporta Backup</button>
+        <button style="flex:1; justify-content:center;" onclick="document.getElementById('importBackupInput').click()">⬆ Ripristina Backup</button>
+        <input type="file" id="importBackupInput" class="hidden-input" accept=".json" onchange="importBackupJSON(event)" />
+      </div>
       <button style="color:var(--red); border-color:rgba(244,63,94,0.4); justify-content:center;" onclick="resetAllStations()">↺ Ripristina elenco radio originale</button>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
         <button onclick="document.getElementById('settingsModal').style.display='none'">Chiudi</button>
         <button class="btn-glow" onclick="saveSettings()">Salva</button>
       </div>
@@ -945,7 +761,7 @@
       { id: 'pug-lovefm', name: 'Love FM', url: 'https://ice02.fluidstream.net/lovefm.mp3', fallbackUrls: ['https://lovefm.fluidstream.eu/lovefm.mp3', 'https://stream1.xdevel.com/audio0s975363-112/stream/icecast.audio'], tags: 'puglia locali pop love hits bari', icon: '❤️' },
       { id: 'pug-radionorba', name: 'Radio Norba', url: 'https://stream5.xdevel.com/audio0s975743-286/stream/icecast.audio', fallbackUrls: ['https://icy.unitedradio.it/RadioNorba.mp3'], tags: 'puglia locali pop italian hits', icon: '☀️' },
       { id: 'pug-radionorbamusic', name: 'Radionorba Music', url: 'https://stream5.xdevel.com/audio1s975743-287/stream/icecast.audio', tags: 'puglia locali hits dance pop', icon: '🎶' },
-      { id: 'pug-retesmash', name: 'Rete Smash', url: 'https://stream.zeno.fm/8wv4d8g4344tv', fallbackUrls: ['https://nr11.newradio.it:19152/stream', 'https://s2.mediastreaming.it:7050/stream'], tags: 'puglia locali gargano foggia italian', icon: '⚡' },
+      { id: 'pug-retesmash', name: 'Rete Smash', url: 'https://stream.zeno.fm/8wv4d8g4344tv', fallbackUrls: ['https://nr11.newradio.it:19152/stream'], tags: 'puglia locali gargano foggia italian', icon: '⚡' },
       { id: 'pug-selene', name: 'Radio Selene', url: 'https://stream3.xdevel.com/audio0s975447-147/stream/icecast.audio', tags: 'puglia locali italian hits', icon: '🌙' },
       { id: 'pug-ciccioriccio', name: 'Ciccio Riccio', url: 'https://stream3.xdevel.com/audio0s975355-104/stream/icecast.audio', tags: 'puglia locali dance pop hits', icon: '🔥' },
       { id: 'pug-radiopuglia', name: 'Radio Puglia', url: 'https://stream1.xdevel.com/audio0s975405-128/stream/icecast.audio', tags: 'puglia locali italian', icon: '🌊' },
@@ -959,18 +775,22 @@
       { id: 'nat-radioitalia', name: 'Radio Italia Solo Musica Italiana', url: 'https://stream4.xdevel.com/audio0s975889-424/stream/icecast.audio', tags: 'italian solo italiana', icon: '🇮🇹' },
       { id: 'nat-subasio', name: 'Radio Subasio', url: 'https://icy.unitedradio.it/Subasio.mp3', tags: 'italian chill love', icon: '💙' },
       { id: 'nat-virgin', name: 'Virgin Radio Italy', url: 'https://icecast.unitedradio.it/Virgin.mp3', tags: 'rock 80s 90s', icon: '🎸' },
-      { id: 'nat-virgin80', name: 'Virgin Radio Rock 80', url: 'https://icy.unitedradio.it/VirginRock80.mp3', tags: 'rock 80s', icon: '🕹️' },
       { id: 'nat-r101', name: 'R101', url: 'https://icecast.unitedradio.it/r101', tags: 'pop 80s 90s', icon: '🎵' },
-      { id: 'nat-r1012000', name: 'R101 Anni 2000', url: 'https://icy.unitedradio.it/R1012000.mp3', tags: '00s pop', icon: '💿' },
       { id: 'nat-rmc', name: 'Radio Monte Carlo', url: 'https://icecast.unitedradio.it/RMC.mp3', tags: 'chill lounge pop', icon: '🥂' },
-      { id: 'nat-rmcchill', name: 'RMC Buddha-Bar / Chill', url: 'https://icy.unitedradio.it/rmcweb001', tags: 'chill relax lounge', icon: '🌴' },
       { id: 'nat-capital', name: 'Radio Capital', url: 'https://4c4b867c89244861ac216426883d1ad0.msvdn.net/radiocapital/radiocapital/master_ma.m3u8', tags: '80s 90s rock soul', icon: '🎷' },
       { id: 'nat-rai1', name: 'Rai Radio 1', url: 'https://icestreaming.rai.it/1.mp3', tags: 'news sport italian', icon: '📡' },
       { id: 'nat-rai2', name: 'Rai Radio 2', url: 'https://icestreaming.rai.it/2.mp3', tags: 'pop italian', icon: '🎙️' }
     ];
 
-    // PERSISTENZA COMPLETA DELLE RADIO (MODIFICHE, AGGIUNTE, ELIMINAZIONI)
-    let savedStations = JSON.parse(localStorage.getItem('mrd_stations_v6') || 'null');
+    const ALMANAC_QUOTES = [
+      '“La musica è il silenzio tra le note.” — Claude Debussy',
+      '“Dove le parole finiscono, inizia la musica.” — Heinrich Heine',
+      '“La musica può cambiare il mondo perché può cambiare le persone.” — Bono',
+      '“Senza la musica, la vita sarebbe un errore.” — Friedrich Nietzsche',
+      '“Una buona canzone ti fa sentire meno solo in tre minuti.”'
+    ];
+
+    let savedStations = JSON.parse(localStorage.getItem('mrd_stations_v6') || 'null') || [...DEFAULT_STATIONS];
     let deletedIds = JSON.parse(localStorage.getItem('mrd_deleted_ids') || '[]');
     let favorites = JSON.parse(localStorage.getItem('mrd_favorites') || '[]');
     let apiStations = [];
@@ -978,36 +798,43 @@
     let currentCategory = 'all';
     let currentStation = null;
     let detectedLiveSong = '';
-    let metaTimer = null;
-    let liveSearchTimeout = null;
+    let metaTimer = null, liveSearchTimeout = null, reconnectTimer = null;
+    let isRemoteMode = false, wasRadioPlayingBeforeAlert = false;
+    let inScreensaver = false;
 
-    if (!savedStations) {
-      savedStations = [...DEFAULT_STATIONS];
-      localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
-    }
+    const defaultPrefs = {
+      style: 'style-flip', font: "'Inter', sans-serif", displayFormat: 'hms', bgMode: 'stars',
+      isRounded: true, accent: '#38bdf8', text: '#f4f4f5', scale: 1, digitWidth: 0.78,
+      ringtone: 'digital', nightMode: false, autoNight: false, weatherOn: true, weatherCity: 'Manfredonia',
+      antiBurnIn: false, showViz: true, showAlmanac: false, alarmTime: null, alarmLabel: 'Fine turno', alarmSetTimestamp: null
+    };
+    let prefs = { ...defaultPrefs, ...JSON.parse(localStorage.getItem('deskclock_prefs') || '{}') };
+    function savePrefs() { localStorage.setItem('deskclock_prefs', JSON.stringify(prefs)); }
+
+    let activePresetSlot = 0;
+    let savedPresets = JSON.parse(localStorage.getItem('deskclock_presets') || 'null') || [
+      { style: 'style-flip', font: "'Inter', sans-serif", bgMode: 'stars', accent: '#38bdf8', isRounded: true, displayFormat: 'hms', digitWidth: 0.78 },
+      { style: 'style-neon', font: "'Orbitron', sans-serif", bgMode: 'warp', accent: '#ef4444', isRounded: false, displayFormat: 'hms', digitWidth: 0.85 },
+      { style: 'style-rings', font: "'Quicksand', sans-serif", bgMode: 'dna', accent: '#22c55e', isRounded: true, displayFormat: 'hms', digitWidth: 0.72 },
+      { style: 'style-words', font: "'Playfair Display', serif", bgMode: 'fireflies', accent: '#facc15', isRounded: false, displayFormat: 'hm', digitWidth: 0.78 }
+    ];
+
+    let appMode = 'clock', last1 = '', last2 = '', last3 = '';
+    let timerTotalSec = 300, timerRemainingSec = 300, timerRunning = false;
+    let swElapsedMs = 0, swRunning = false, swLastTick = 0, swLaps = [];
+    let alarmTriggeredMinute = '';
 
     const audio = document.getElementById('audioPlayer');
     audio.volume = 0.85;
 
-    // 1. OROLOGIO & DATA
-    function updateClock() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      const dateStr = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    audio.addEventListener('error', () => {
+      if (currentStation && !audio.paused) {
+        clearTimeout(reconnectTimer);
+        document.getElementById('heroStatus').textContent = '🔄 Riconnessione...';
+        reconnectTimer = setTimeout(() => playStation(currentStation.id, true), 3000);
+      }
+    });
 
-      document.getElementById('clockHM').textContent = `${hh}:${mm}`;
-      document.getElementById('clockSec').textContent = `:${ss}`;
-      document.getElementById('clockDate').textContent = dateStr;
-
-      document.getElementById('ssClock').textContent = `${hh}:${mm}`;
-      document.getElementById('ssDate').textContent = dateStr;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    // 2. CARICAMENTO RADIO DA API + MERGE CON LE RADIO SALVATE
     async function loadApiStations() {
       rebuildStationList();
       try {
@@ -1015,13 +842,7 @@
         const data = await res.json();
         apiStations = data
           .filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && s.lastcheckok === 1)
-          .map(s => ({
-            id: s.stationuuid,
-            name: s.name.trim(),
-            url: s.url_resolved,
-            tags: (s.tags || '') + ' ' + (s.state || ''),
-            icon: s.favicon || '📻'
-          }))
+          .map(s => ({ id: s.stationuuid, name: s.name.trim(), url: s.url_resolved, tags: (s.tags || '') + ' ' + (s.state || ''), icon: s.favicon || '📻' }))
           .filter(s => !deletedIds.includes(s.id) && !savedStations.some(c => c.id === s.id || c.name.toLowerCase() === s.name.toLowerCase()));
         rebuildStationList();
       } catch (e) {}
@@ -1035,9 +856,17 @@
 
     function setCategory(cat, themeClass, el) {
       currentCategory = cat;
-      document.body.className = themeClass;
+      if (!inScreensaver) document.body.className = themeClass + (prefs.nightMode ? ' night-mode' : '');
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       el.classList.add('active');
+      filterStations();
+    }
+
+    function toggleRemoteMode() {
+      isRemoteMode = !isRemoteMode;
+      document.getElementById('stationsGrid').classList.toggle('remote-mode', isRemoteMode);
+      document.getElementById('remoteModeBtn').classList.toggle('active-pill', isRemoteMode);
+      currentCategory = isRemoteMode ? 'fav' : 'all';
       filterStations();
     }
 
@@ -1045,9 +874,7 @@
       filterStations();
       const q = document.getElementById('radioFilterInput').value.trim();
       clearTimeout(liveSearchTimeout);
-      if (q.length >= 3) {
-        liveSearchTimeout = setTimeout(() => searchRadioOnApi(q), 500);
-      }
+      if (q.length >= 3) liveSearchTimeout = setTimeout(() => searchRadioOnApi(q), 500);
     }
 
     async function searchRadioOnApi(query) {
@@ -1056,30 +883,18 @@
         const data = await res.json();
         const extra = data
           .filter(s => s.url_resolved && s.url_resolved.startsWith('https://') && !deletedIds.includes(s.stationuuid))
-          .map(s => ({
-            id: s.stationuuid,
-            name: s.name.trim(),
-            url: s.url_resolved,
-            tags: (s.tags || 'Italia') + ' ' + (s.state || ''),
-            icon: s.favicon || '📻'
-          }))
-          .filter(s => !allStations.some(existing => existing.url === s.url));
-
-        if (extra.length > 0) {
-          apiStations = [...apiStations, ...extra];
-          rebuildStationList();
-        }
+          .map(s => ({ id: s.stationuuid, name: s.name.trim(), url: s.url_resolved, tags: (s.tags || 'Italia') + ' ' + (s.state || ''), icon: s.favicon || '📻' }))
+          .filter(s => !allStations.some(e => e.url === s.url));
+        if (extra.length > 0) { apiStations = [...apiStations, ...extra]; rebuildStationList(); }
       } catch (e) {}
     }
 
     function filterStations() {
       const q = document.getElementById('radioFilterInput').value.toLowerCase().trim();
       const sortMode = document.getElementById('sortSelect').value;
-
       let filtered = allStations.filter(st => {
         const combined = ((st.name || '') + ' ' + (st.tags || '')).toLowerCase();
         if (q && !combined.includes(q)) return false;
-
         if (currentCategory === 'puglia') return /puglia|manfredonia|norba|love fm|smash|selene|ciccio|bari|foggia|lecce|taranto|gargano/.test(combined);
         if (currentCategory === 'fav') return favorites.includes(st.id);
         if (currentCategory === 'dance') return /dance|club|house|disco|dj|m2o|edm/.test(combined);
@@ -1090,33 +905,24 @@
         if (currentCategory === 'chill') return /chill|relax|lounge|ambient|lofi|rmc|monte carlo/.test(combined);
         return true;
       });
-
-      if (sortMode === 'az') {
-        filtered.sort((a, b) => a.name.localeCompare(b.name, 'it'));
-      } else if (sortMode === 'za') {
-        filtered.sort((a, b) => b.name.localeCompare(a.name, 'it'));
-      } else if (sortMode === 'favFirst') {
-        filtered.sort((a, b) => (favorites.includes(b.id) ? 1 : 0) - (favorites.includes(a.id) ? 1 : 0));
-      }
-
+      if (sortMode === 'az') filtered.sort((a, b) => a.name.localeCompare(b.name, 'it'));
+      else if (sortMode === 'za') filtered.sort((a, b) => b.name.localeCompare(a.name, 'it'));
+      else if (sortMode === 'favFirst') filtered.sort((a, b) => (favorites.includes(b.id) ? 1 : 0) - (favorites.includes(a.id) ? 1 : 0));
       renderStations(filtered);
     }
 
-    function renderIconHtml(iconVal) {
-      if (!iconVal) return '📻';
-      if (iconVal.startsWith('http://') || iconVal.startsWith('https://')) {
-        return `<img src="${escapeHtml(iconVal)}" onerror="this.parentElement.textContent='📻'" />`;
-      }
-      return escapeHtml(iconVal);
+    function renderIconHtml(val) {
+      if (!val) return '📻';
+      if (val.startsWith('http://') || val.startsWith('https://')) return `<img src="${escapeHtml(val)}" onerror="this.parentElement.textContent='📻'" />`;
+      return escapeHtml(val);
     }
 
     function renderStations(list) {
       const grid = document.getElementById('stationsGrid');
-      if (list.length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Nessuna radio trovata. Clicca <b>➕ Aggiungi Radio</b> in alto per inserirne una!</div>';
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted);">Nessuna radio trovata.</div>';
         return;
       }
-
       grid.innerHTML = list.slice(0, 150).map(st => {
         const isFav = favorites.includes(st.id);
         const isPlaying = currentStation && currentStation.id === st.id;
@@ -1128,26 +934,82 @@
               <div class="st-sub">${escapeHtml(st.tags || 'Radio Italia')}</div>
             </div>
             <div class="st-actions">
-              <button class="icon-mini-btn fav ${isFav ? 'active' : ''}" title="Preferita" onclick="event.stopPropagation(); toggleFav('${st.id}')">★</button>
-              <button class="icon-mini-btn" title="Modifica radio" onclick="event.stopPropagation(); openStationEditor('${st.id}')">✏️</button>
-              <button class="icon-mini-btn del" title="Elimina radio" onclick="event.stopPropagation(); deleteStation('${st.id}')">🗑️</button>
+              <button class="icon-mini-btn fav ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav('${st.id}')">★</button>
+              <button class="icon-mini-btn" onclick="event.stopPropagation(); openStationEditor('${st.id}')">✏️</button>
+              <button class="icon-mini-btn del" onclick="event.stopPropagation(); deleteStation('${st.id}')">🗑️</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
-    // 3. GESTIONE COMPLETA RADIO: AGGIUNGI / MODIFICA / ELIMINA / PREFERITI
     function toggleFav(id) {
       favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
       localStorage.setItem('mrd_favorites', JSON.stringify(favorites));
       filterStations();
     }
 
+    async function playStation(id, silent = false) {
+      const st = allStations.find(s => s.id === id);
+      if (!st) return;
+      currentStation = st;
+      if (!silent) { detectedLiveSong = ''; updateLiveTrackUI('Cerco brano...', false); }
+      updatePlayerUI(st.name, '⏳ Connessione...', false, st);
+      filterStations();
+      const urls = [st.url, ...(st.fallbackUrls || [])];
+      let ok = false;
+      for (const u of urls) {
+        try { audio.pause(); audio.src = u; audio.load(); await audio.play(); ok = true; st.activeUrl = u; break; } catch (e) {}
+      }
+      if (ok) {
+        updatePlayerUI(st.name, '🔴 In diretta', true, st);
+        fetchLiveRadioMetadata();
+        if (metaTimer) clearInterval(metaTimer);
+        metaTimer = setInterval(fetchLiveRadioMetadata, 15000);
+      } else {
+        updatePlayerUI(st.name, '⚠️ Flusso offline (clicca ✏️)', false, st);
+      }
+    }
+
+    function stepStation(dir) {
+      const pool = favorites.length > 0 ? allStations.filter(s => favorites.includes(s.id)) : allStations;
+      if (!pool.length) return;
+      let idx = currentStation ? pool.findIndex(s => s.id === currentStation.id) : -1;
+      idx = (idx + dir + pool.length) % pool.length;
+      playStation(pool[idx].id);
+    }
+
+    function togglePlay() {
+      if (!currentStation) { stepStation(1); return; }
+      if (audio.paused) audio.play().then(() => updatePlayerUI(currentStation.name, '🔴 In diretta', true, currentStation));
+      else { audio.pause(); updatePlayerUI(currentStation.name, 'In pausa', false, currentStation); }
+    }
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      document.getElementById('muteBtn').textContent = audio.muted ? '🔇' : '🔊';
+    }
+    function setVolume(val) { audio.volume = val; audio.muted = val == 0; }
+
+    function updatePlayerUI(name, status, playing, st) {
+      document.getElementById('heroStationName').textContent = name;
+      document.getElementById('heroStatus').textContent = status;
+      document.getElementById('heroPlayBtn').textContent = playing ? '⏸' : '▶';
+      document.getElementById('heroEq').classList.toggle('active', playing);
+      document.getElementById('heroLogo').innerHTML = renderIconHtml(st?.icon || '📻');
+      document.getElementById('ss-radio-name').textContent = name;
+      document.getElementById('ssPlayBtn').textContent = playing ? '⏸' : '▶';
+      document.getElementById('ss-audio-viz').classList.toggle('playing', playing);
+    }
+
+    function updateLiveTrackUI(text, hasSong) {
+      document.getElementById('liveTrackText').textContent = text;
+      document.getElementById('openLiveLyricsBtn').style.display = hasSong ? 'inline-flex' : 'none';
+    }
+
     function openStationEditor(id) {
-      const modal = document.getElementById('stationEditorModal');
+      const m = document.getElementById('stationEditorModal');
       if (!id) {
-        document.getElementById('editorModalTitle').textContent = '➕ Aggiungi Nuova Radio';
+        document.getElementById('editorModalTitle').textContent = '➕ Aggiungi Radio';
         document.getElementById('editStationId').value = '';
         document.getElementById('editStName').value = '';
         document.getElementById('editStUrl').value = '';
@@ -1163,224 +1025,89 @@
         document.getElementById('editStIcon').value = st.icon || '📻';
         document.getElementById('editStTags').value = st.tags || '';
       }
-      modal.style.display = 'flex';
+      m.style.display = 'flex';
     }
-
-    function pickEmoji(em) {
-      document.getElementById('editStIcon').value = em;
-    }
-
+    function pickEmoji(em) { document.getElementById('editStIcon').value = em; }
     function saveStationEdit() {
       const id = document.getElementById('editStationId').value;
       const name = document.getElementById('editStName').value.trim();
       const url = document.getElementById('editStUrl').value.trim();
       const icon = document.getElementById('editStIcon').value.trim() || '📻';
       const tags = document.getElementById('editStTags').value.trim();
-
-      if (!name || !url) {
-        alert('Inserisci almeno il nome della radio e il link streaming!');
-        return;
-      }
-
-      if (!id) {
-        // Nuova radio
-        const newSt = { id: 'custom-' + Date.now(), name, url, icon, tags };
-        savedStations.unshift(newSt);
-      } else {
-        // Modifica radio esistente (se era da API esterna, la promuove in savedStations)
+      if (!name || !url) return alert('Inserisci nome e link streaming!');
+      if (!id) savedStations.unshift({ id: 'custom-' + Date.now(), name, url, icon, tags });
+      else {
         const idx = savedStations.findIndex(s => s.id === id);
-        if (idx !== -1) {
-          savedStations[idx] = { ...savedStations[idx], name, url, icon, tags, fallbackUrls: [] };
-        } else {
-          savedStations.unshift({ id, name, url, icon, tags });
-          apiStations = apiStations.filter(s => s.id !== id);
-        }
-
-        if (currentStation && currentStation.id === id) {
-          currentStation = { ...currentStation, name, url, icon, tags };
-          updatePlayerUI(name, document.getElementById('heroStatus').textContent, !audio.paused, currentStation);
-        }
+        if (idx !== -1) savedStations[idx] = { ...savedStations[idx], name, url, icon, tags, fallbackUrls: [] };
+        else { savedStations.unshift({ id, name, url, icon, tags }); apiStations = apiStations.filter(s => s.id !== id); }
       }
-
       localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
       document.getElementById('stationEditorModal').style.display = 'none';
       rebuildStationList();
     }
-
     function deleteStation(id) {
       const st = allStations.find(s => s.id === id);
-      if (!st) return;
-      if (!confirm(`Vuoi eliminare "${st.name}" dall'elenco?`)) return;
-
+      if (!st || !confirm(`Eliminare "${st.name}"?`)) return;
       savedStations = savedStations.filter(s => s.id !== id);
       apiStations = apiStations.filter(s => s.id !== id);
       deletedIds.push(id);
       localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
       localStorage.setItem('mrd_deleted_ids', JSON.stringify(deletedIds));
-
-      if (currentStation && currentStation.id === id) {
-        audio.pause();
-        currentStation = null;
-        updatePlayerUI('Scegli una radio', 'Pronto all\'ascolto', false, null);
-      }
       rebuildStationList();
     }
-
     function resetAllStations() {
-      if (!confirm('Vuoi ripristinare tutte le radio predefinite originali?')) return;
-      savedStations = [...DEFAULT_STATIONS];
-      deletedIds = [];
+      if (!confirm('Ripristinare tutte le radio predefinite?')) return;
+      savedStations = [...DEFAULT_STATIONS]; deletedIds = [];
       localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations));
       localStorage.setItem('mrd_deleted_ids', JSON.stringify(deletedIds));
       document.getElementById('settingsModal').style.display = 'none';
       loadApiStations();
     }
 
-    // 4. PLAYER AUDIO
-    async function playStation(id) {
-      const st = allStations.find(s => s.id === id);
-      if (!st) return;
-
-      currentStation = st;
-      detectedLiveSong = '';
-      updatePlayerUI(st.name, '⏳ Connessione...', false, st);
-      updateLiveTrackUI('Cerco brano in onda...', false);
-      filterStations();
-
-      const urlsToTry = [st.url, ...(st.fallbackUrls || [])];
-      let connected = false;
-
-      for (const streamUrl of urlsToTry) {
-        try {
-          audio.pause();
-          audio.src = streamUrl;
-          audio.load();
-          await audio.play();
-          connected = true;
-          st.activeUrl = streamUrl;
-          break;
-        } catch (err) {}
-      }
-
-      if (connected) {
-        updatePlayerUI(st.name, '🔴 In diretta', true, st);
-        fetchLiveRadioMetadata();
-        if (metaTimer) clearInterval(metaTimer);
-        metaTimer = setInterval(fetchLiveRadioMetadata, 15000);
-      } else {
-        updatePlayerUI(st.name, '⚠️ Flusso non raggiungibile (clicca ✏️ per cambiare link)', false, st);
-        updateLiveTrackUI('Radio offline o flusso bloccato', false);
-      }
-    }
-
-    function togglePlay() {
-      if (!currentStation) return;
-      if (audio.paused) {
-        audio.play().then(() => updatePlayerUI(currentStation.name, '🔴 In diretta', true, currentStation));
-      } else {
-        audio.pause();
-        updatePlayerUI(currentStation.name, 'In pausa', false, currentStation);
-      }
-    }
-
-    function setVolume(val) { audio.volume = val; }
-
-    function updatePlayerUI(name, status, playing, st) {
-      document.getElementById('heroStationName').textContent = name;
-      document.getElementById('heroStatus').textContent = status;
-      document.getElementById('heroPlayBtn').textContent = playing ? '⏸' : '▶';
-      document.getElementById('heroEq').classList.toggle('active', playing);
-
-      const iconHtml = renderIconHtml(st?.icon || '📻');
-      document.getElementById('heroLogo').innerHTML = iconHtml;
-      document.getElementById('ssLogo').innerHTML = iconHtml;
-
-      // Aggiorna Screensaver
-      document.getElementById('ssStationName').textContent = name;
-      document.getElementById('ssStatusText').textContent = playing ? 'In diretta' : status;
-      document.getElementById('ssPlayBtn').textContent = playing ? '⏸' : '▶';
-      document.getElementById('ssEq').classList.toggle('active', playing);
-      document.getElementById('ssVisualizer').classList.toggle('active', playing);
-    }
-
-    function updateLiveTrackUI(text, hasSong) {
-      document.getElementById('liveTrackText').textContent = text;
-      document.getElementById('openLiveLyricsBtn').style.display = hasSong ? 'inline-flex' : 'none';
-    }
-
-    // 5. METADATI & TESTI
     async function fetchLiveRadioMetadata(manual = false) {
       if (!currentStation) return;
-      if (manual) updateLiveTrackUI('Aggiorno titolo...', false);
-
-      const targetUrl = currentStation.activeUrl || currentStation.url;
+      if (manual) updateLiveTrackUI('Aggiorno...', false);
       try {
-        const res = await fetch(`https://radio-metadata-api.vercel.app/api/metadata?url=${encodeURIComponent(targetUrl)}`);
+        const res = await fetch(`https://radio-metadata-api.vercel.app/api/metadata?url=${encodeURIComponent(currentStation.activeUrl || currentStation.url)}`);
         const data = await res.json();
-        const rawTitle = (data.title || data.song || '').trim();
-        if (rawTitle && rawTitle.length > 4 && !rawTitle.toLowerCase().includes(currentStation.name.toLowerCase())) {
-          detectedLiveSong = rawTitle;
-          updateLiveTrackUI(rawTitle, true);
-          return;
+        const raw = (data.title || data.song || '').trim();
+        if (raw.length > 4 && !raw.toLowerCase().includes(currentStation.name.toLowerCase())) {
+          detectedLiveSong = raw; updateLiveTrackUI(raw, true); return;
         }
       } catch (e) {}
-
-      if (!detectedLiveSong) {
-        updateLiveTrackUI('Titolo non inviato da questa radio', false);
-      }
+      if (!detectedLiveSong) updateLiveTrackUI('Titolo non inviato', false);
     }
 
     async function recognizeFromMic() {
       const auddKey = localStorage.getItem('mrd_audd_key');
+      if (!auddKey) { alert('Inserisci la chiave AudD.io nelle Impostazioni.'); openSettings(); return; }
       const btn = document.getElementById('heroMicBtn');
-      if (!auddKey) {
-        alert('Inserisci prima il token AudD.io nelle ⚙️ Impostazioni.');
-        openSettings();
-        return;
-      }
-
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-        });
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
         const mimeType = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/webm';
-        const recorder = new MediaRecorder(stream, { mimeType });
+        const rec = new MediaRecorder(stream, { mimeType });
         const chunks = [];
-
-        btn.classList.add('recording');
-        btn.textContent = '👂 Ascolto...';
-
-        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = async () => {
+        btn.classList.add('recording'); btn.textContent = '👂 Ascolto...';
+        rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = async () => {
           stream.getTracks().forEach(t => t.stop());
-          btn.classList.remove('recording');
-          btn.textContent = '⏳ Identifico...';
-
-          const formData = new FormData();
-          formData.append('api_token', auddKey);
-          formData.append('file', new Blob(chunks, { type: mimeType }), mimeType.includes('mp4') ? 'rec.mp4' : 'rec.webm');
-
+          btn.classList.remove('recording'); btn.textContent = '⏳...';
+          const fd = new FormData();
+          fd.append('api_token', auddKey);
+          fd.append('file', new Blob(chunks, { type: mimeType }), mimeType.includes('mp4') ? 'rec.mp4' : 'rec.webm');
           try {
-            const res = await fetch('https://api.audd.io/', { method: 'POST', body: formData });
-            const data = await res.json();
+            const res = await fetch('https://api.audd.io/', { method: 'POST', body: fd });
+            const d = await res.json();
             btn.textContent = '🎙️ Riconosci';
-            if (data.status === 'success' && data.result) {
-              const found = `${data.result.artist} - ${data.result.title}`;
-              detectedLiveSong = found;
-              updateLiveTrackUI(found, true);
+            if (d.status === 'success' && d.result) {
+              detectedLiveSong = `${d.result.artist} - ${d.result.title}`;
+              updateLiveTrackUI(detectedLiveSong, true);
               openLyricsForLiveSong();
-            } else {
-              alert('Brano non riconosciuto.');
-            }
+            } else alert('Brano non riconosciuto.');
           } catch (e) { btn.textContent = '🎙️ Riconosci'; }
         };
-
-        recorder.start();
-        setTimeout(() => recorder.stop(), 7000);
-      } catch (err) {
-        btn.classList.remove('recording');
-        btn.textContent = '🎙️ Riconosci';
-      }
+        rec.start(); setTimeout(() => rec.stop(), 7000);
+      } catch (e) { btn.classList.remove('recording'); btn.textContent = '🎙️ Riconosci'; }
     }
 
     function openLyricsForLiveSong() {
@@ -1389,98 +1116,56 @@
       document.getElementById('lyricsOverlay').style.display = 'flex';
       searchSongLyrics(detectedLiveSong);
     }
-
     function openLyricsPanelWithQuery() {
       const q = document.getElementById('quickSongSearch').value.trim();
       document.getElementById('lyricsOverlay').style.display = 'flex';
-      if (q) {
-        document.getElementById('modalSongInput').value = q;
-        searchSongLyrics(q);
-      } else {
-        document.getElementById('modalSongInput').focus();
-      }
+      if (q) { document.getElementById('modalSongInput').value = q; searchSongLyrics(q); }
+      else document.getElementById('modalSongInput').focus();
     }
-
-    function searchSongInsideModal() {
-      const q = document.getElementById('modalSongInput').value.trim();
-      if (q) searchSongLyrics(q);
-    }
-
-    function closeLyricsOverlay() {
-      document.getElementById('lyricsOverlay').style.display = 'none';
-      if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
-    }
+    function searchSongInsideModal() { const q = document.getElementById('modalSongInput').value.trim(); if (q) searchSongLyrics(q); }
+    function closeLyricsOverlay() { document.getElementById('lyricsOverlay').style.display = 'none'; if (window.speechSynthesis.speaking) window.speechSynthesis.cancel(); }
 
     function cleanSongQuery(raw) {
-      return raw
-        .replace(/\([^)]*\)/g, '')
-        .replace(/\[[^\]]*\]/g, '')
-        .replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, '')
-        .replace(/\s+-\s+.*(mix|edit|remix|version|remaster).*$/i, '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
+      return raw.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i, '').replace(/\s+-\s+.*(mix|edit|remix|version|remaster).*$/i, '').replace(/\s{2,}/g, ' ').trim();
     }
 
-    async function searchSongLyrics(rawQuery) {
-      const cleaned = cleanSongQuery(rawQuery);
+    async function searchSongLyrics(raw) {
+      const cleaned = cleanSongQuery(raw);
       const origEl = document.getElementById('modalOriginalLyrics');
       const transEl = document.getElementById('modalTranslatedLyrics');
       const titleEl = document.getElementById('modalSongTitle');
       const infoEl = document.getElementById('modalInfoBanner');
+      titleEl.textContent = cleaned; origEl.textContent = 'Cerco testo...'; transEl.textContent = 'Elaborazione...'; infoEl.style.display = 'none';
 
-      titleEl.textContent = cleaned;
-      origEl.textContent = `Cerco testo per "${cleaned}"...`;
-      transEl.textContent = 'Elaborazione...';
-      infoEl.style.display = 'none';
-
-      let artist = '';
-      let title = cleaned;
-      let lyrics = '';
-
+      let artist = '', title = cleaned, lyrics = '';
       try {
         const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleaned)}`);
         const list = await res.json();
         const match = list?.find(r => r.plainLyrics) || list?.[0];
-        if (match?.plainLyrics) {
-          artist = match.artistName;
-          title = match.trackName;
-          lyrics = match.plainLyrics;
-        }
+        if (match?.plainLyrics) { artist = match.artistName; title = match.trackName; lyrics = match.plainLyrics; }
       } catch (e) {}
 
       if (!lyrics && cleaned.includes('-')) {
         try {
           const [a, ...t] = cleaned.split('-');
-          const res2 = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(a.trim())}/${encodeURIComponent(t.join('-').trim())}`);
-          if (res2.ok) {
-            const d2 = await res2.json();
-            if (d2.lyrics) { artist = a.trim(); title = t.join('-').trim(); lyrics = d2.lyrics.trim(); }
-          }
+          const r2 = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(a.trim())}/${encodeURIComponent(t.join('-').trim())}`);
+          if (r2.ok) { const d2 = await r2.json(); if (d2.lyrics) { artist = a.trim(); title = t.join('-').trim(); lyrics = d2.lyrics.trim(); } }
         } catch (e) {}
       }
 
       const apiKey = localStorage.getItem('mrd_gemini_key');
       if (!lyrics && apiKey) {
         try {
-          const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `Scrivi il testo completo della canzone "${cleaned}". Restituisci SOLO il testo senza intro o commenti.` }] }]
-            })
+          const gr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Restituisci SOLO il testo della canzone "${cleaned}".` }] }] })
           });
-          const gData = await gRes.json();
-          const aiText = gData.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (aiText && aiText.length > 40) lyrics = aiText.trim();
+          const gd = await gr.json();
+          const t = gd.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (t && t.length > 40) lyrics = t.trim();
         } catch (e) {}
       }
-
-      if (!lyrics) {
-        origEl.textContent = `Testo non trovato per "${cleaned}".`;
-        transEl.textContent = '';
-        return;
-      }
-
+      if (!lyrics) { origEl.textContent = `Testo non trovato per "${cleaned}".`; transEl.textContent = ''; return; }
       titleEl.textContent = artist ? `${artist} — ${title}` : title;
       origEl.textContent = lyrics;
       translateAndExplain(artist || cleaned, title, lyrics);
@@ -1490,46 +1175,33 @@
       const apiKey = localStorage.getItem('mrd_gemini_key');
       const transEl = document.getElementById('modalTranslatedLyrics');
       const infoEl = document.getElementById('modalInfoBanner');
-      const col2Header = document.getElementById('modalCol2Header');
-
-      const isItalian = /\b(che|non|per|sono|una|con|della|amore|cuore|sempre|quando|perché)\b/i.test(lyrics);
-
+      const col2 = document.getElementById('modalCol2Header');
+      const isIt = /\b(che|non|per|sono|una|con|della|amore|cuore|sempre|quando|perché)\b/i.test(lyrics);
       if (apiKey) {
         try {
-          const prompt = isItalian
-            ? `Analizza questa canzone italiana ("${artist} - ${title}"). Restituisci JSON con: "info" (2 frasi con anno, album e storia/curiosità) e "secondColumn" (spiegazione chiara del significato del testo). Testo:\n${lyrics}`
-            : `Analizza e traduci questa canzone ("${artist} - ${title}"). Restituisci JSON con: "info" (2 frasi in italiano con anno, genere e storia del brano) e "secondColumn" (traduzione fedele e naturale in italiano mantenendo esattamente le stesse righe e strofe). Testo:\n${lyrics}`;
-
+          const prompt = isIt
+            ? `Analizza "${artist} - ${title}". Restituisci JSON con "info" (2 frasi con anno e storia) e "secondColumn" (spiegazione del significato). Testo:\n${lyrics}`
+            : `Analizza e traduci "${artist} - ${title}". Restituisci JSON con "info" (2 frasi in italiano con anno e storia) e "secondColumn" (traduzione fedele riga per riga). Testo:\n${lyrics}`;
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
           });
-          const data = await res.json();
-          const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
-
-          infoEl.innerHTML = `ℹ️ <strong>Info & Storia:</strong> ${escapeHtml(parsed.info)}`;
+          const d = await res.json();
+          const p = JSON.parse(d.candidates[0].content.parts[0].text);
+          infoEl.innerHTML = `ℹ️ <strong>Info & Storia:</strong> ${escapeHtml(p.info)}`;
           infoEl.style.display = 'block';
-          col2Header.textContent = isItalian ? 'Significato del Testo' : 'Traduzione in Italiano';
-          transEl.textContent = parsed.secondColumn;
+          col2.textContent = isIt ? 'Significato del Testo' : 'Traduzione in Italiano';
+          transEl.textContent = p.secondColumn;
           return;
         } catch (e) {}
       }
-
-      if (isItalian) {
-        col2Header.textContent = 'Canzone in Italiano';
-        transEl.textContent = 'Brano già in italiano! Inserisci la chiave Gemini nelle impostazioni per leggere storia e significato.';
-      } else {
-        col2Header.textContent = 'Traduzione in Italiano';
+      if (isIt) { col2.textContent = 'Canzone in Italiano'; transEl.textContent = 'Inserisci la chiave Gemini nelle impostazioni per leggere storia e significato.'; }
+      else {
+        col2.textContent = 'Traduzione in Italiano';
         try {
-          const lines = lyrics.split('\n');
-          const chunks = [];
-          for (let i = 0; i < lines.length; i += 12) chunks.push(lines.slice(i, i + 12).join('\n'));
-          let out = '';
-          for (const c of chunks) {
+          const lines = lyrics.split('\n'); let out = '';
+          for (let i = 0; i < lines.length; i += 12) {
+            const c = lines.slice(i, i + 12).join('\n');
             if (!c.trim()) { out += '\n'; continue; }
             const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q=${encodeURIComponent(c)}`);
             const d = await r.json();
@@ -1544,46 +1216,393 @@
       const text = document.getElementById('modalTranslatedLyrics').textContent;
       if (!text) return;
       if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'it-IT';
-      window.speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'it-IT'; window.speechSynthesis.speak(u);
     }
 
-    // 6. SCREENSAVER A SCHERMO INTERO REALE
-    function openScreensaver() {
-      document.body.classList.add('ss-locked');
-      document.getElementById('screensaverOverlay').style.display = 'flex';
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
+    let wakeLock = null;
+    async function openScreensaver(startMode = 'clock') {
+      inScreensaver = true;
+      document.body.classList.add('ss-active');
+      applyClockClasses();
+      switchAppMode(startMode);
+      resizeCanvas();
+      fetchWeatherByCity();
+      try { if (!wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      resetIdleTimer();
+    }
+
+    async function closeScreensaver() {
+      inScreensaver = false;
+      document.body.classList.remove('ss-active', 'idle');
+      document.body.className = 'theme-puglia' + (prefs.nightMode ? ' night-mode' : '');
+      if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+
+    let audioCtx = null, alarmLoopInterval = null, ambientNode = null;
+    function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
+
+    function setAmbientSound(type) {
+      if (ambientNode) { try { ambientNode.stop(); ambientNode.disconnect(); } catch (e) {} ambientNode = null; }
+      if (type === 'off') return;
+      const ctx = getAudioCtx();
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const w = Math.random() * 2 - 1;
+        if (type === 'white') data[i] = w * 0.22;
+        else if (type === 'rain') { data[i] = (last + 0.04 * w) / 1.04; last = data[i]; data[i] *= 1.8; }
+        else if (type === 'fire') { data[i] = (last + 0.02 * w) / 1.02; last = data[i]; data[i] = data[i] * 2.2 + (Math.random() > 0.9985 ? (Math.random()*0.8-0.4) : 0); }
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = type === 'rain' ? 1100 : type === 'fire' ? 420 : 2800;
+      const g = ctx.createGain(); g.gain.value = 0.16;
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(); ambientNode = src;
+    }
+    document.getElementById('ambient-select').addEventListener('change', e => setAmbientSound(e.target.value));
+
+    function playRingtoneOnce(type) {
+      const ctx = getAudioCtx(); const now = ctx.currentTime;
+      if (type === 'digital') [0,0.15,0.3].forEach(o => { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = 'square'; osc.frequency.value = 880; g.gain.setValueAtTime(0.08, now+o); g.gain.exponentialRampToValueAtTime(0.001, now+o+0.1); osc.connect(g); g.connect(ctx.destination); osc.start(now+o); osc.stop(now+o+0.11); });
+      else if (type === 'zen') { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = 'sine'; osc.frequency.value = 528; g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now+1.6); osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now+1.7); }
+      else [523,659,784].forEach((fr,i) => { const osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = 'sine'; osc.frequency.value = fr; g.gain.setValueAtTime(0.12, now+i*0.18); g.gain.exponentialRampToValueAtTime(0.001, now+i*0.18+0.4); osc.connect(g); g.connect(ctx.destination); osc.start(now+i*0.18); osc.stop(now+i*0.18+0.45); });
+    }
+
+    function triggerAlert(title, subtitle) {
+      document.getElementById('alert-title').textContent = title;
+      document.getElementById('alert-subtitle').textContent = subtitle;
+      document.getElementById('alert-overlay').classList.add('active');
+      if (prefs.ringtone === 'radio') {
+        if (audio.paused) stepStation(1);
+      } else {
+        wasRadioPlayingBeforeAlert = !audio.paused;
+        if (wasRadioPlayingBeforeAlert) audio.pause();
+        clearInterval(alarmLoopInterval);
+        playRingtoneOnce(prefs.ringtone);
+        alarmLoopInterval = setInterval(() => playRingtoneOnce(prefs.ringtone), 2200);
       }
     }
 
-    function closeScreensaver() {
-      document.body.classList.remove('ss-locked');
-      document.getElementById('screensaverOverlay').style.display = 'none';
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+    document.getElementById('alert-stop-btn').addEventListener('click', () => {
+      document.getElementById('alert-overlay').classList.remove('active');
+      clearInterval(alarmLoopInterval);
+      if (wasRadioPlayingBeforeAlert) { audio.play().catch(() => {}); wasRadioPlayingBeforeAlert = false; }
+    });
+    document.getElementById('alert-snooze-btn').addEventListener('click', () => {
+      document.getElementById('alert-overlay').classList.remove('active');
+      clearInterval(alarmLoopInterval);
+      const d = new Date(Date.now() + 5 * 60000);
+      prefs.alarmTime = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      prefs.alarmSetTimestamp = Date.now(); savePrefs();
+    });
+
+    function weatherCodeToEmoji(c) { return c===0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':'🌦️'; }
+    async function fetchWeatherByCity() {
+      const pill = document.getElementById('weather-pill');
+      if (!prefs.weatherOn) { pill.classList.remove('visible'); return; }
+      pill.classList.add('visible');
+      const city = (prefs.weatherCity || 'Manfredonia').trim();
+      try {
+        const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`)).json();
+        if (!g.results?.length) { pill.textContent = `📍 ${city} non trovata`; return; }
+        const p = g.results[0];
+        const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`)).json();
+        pill.innerHTML = `📍 <strong>${p.name}</strong> • Oggi: ${weatherCodeToEmoji(w.current_weather.weathercode)} <strong>${Math.round(w.current_weather.temperature)}°</strong> | Domani: ${weatherCodeToEmoji(w.daily.weathercode[1])} ${Math.round(w.daily.temperature_2m_min[1])}°/${Math.round(w.daily.temperature_2m_max[1])}°`;
+      } catch (e) { pill.textContent = `📍 ${city}: errore`; }
+    }
+    document.getElementById('weather-btn').addEventListener('click', () => { prefs.weatherOn = !prefs.weatherOn; savePrefs(); fetchWeatherByCity(); });
+    document.getElementById('weather-pill').addEventListener('click', () => { document.getElementById('city-input').value = prefs.weatherCity || ''; document.getElementById('weather-modal').classList.add('open'); });
+    document.getElementById('save-city-btn').addEventListener('click', () => { const v = document.getElementById('city-input').value.trim(); if (v) { prefs.weatherCity = v; prefs.weatherOn = true; savePrefs(); fetchWeatherByCity(); } document.getElementById('weather-modal').classList.remove('open'); });
+    document.getElementById('close-city-btn').addEventListener('click', () => document.getElementById('weather-modal').classList.remove('open'));
+
+    function formatDur(s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60; return h > 0 ? `${h}h ${m}m ${sec}s` : `${m}m ${sec}s`; }
+    function timeToItalianWords(h, m) {
+      const ore = ['MEZZANOTTE',"L'UNA",'LE DUE','LE TRE','LE QUATTRO','LE CINQUE','LE SEI','LE SETTE','LE OTTO','LE NOVE','LE DIECI','LE UNDICI','MEZZOGIORNO',"L'UNA",'LE DUE','LE TRE','LE QUATTRO','LE CINQUE','LE SEI','LE SETTE','LE OTTO','LE NOVE','LE DIECI','LE UNDICI'];
+      const n = ['IN PUNTO','E UNO','E DUE','E TRE','E QUATTRO','E CINQUE','E SEI','E SETTE','E OTTO','E NOVE','E DIECI','E UNDICI','E DODICI','E TREDICI','E QUATTORDICI','E UN QUARTO','E SEDICI','E DICIASSETTE','E DICIOTTO','E DICIANNOVE','E VENTI','E VENTUNO','E VENTIDUE','E VENTITRÉ','E VENTIQUATTRO','E VENTICINQUE','E VENTISEI','E VENTISETTE','E VENTOTTO','E VENTINOVE','E MEZZA'];
+      if (m <= 30) return `${(h===0||h===1||h===12||h===13)?'È':'SONO'} <span class="word-highlight">${ore[h]}</span> ${n[m]}`;
+      const diff = 60 - m, nh = (h+1)%24;
+      return `${(nh===0||nh===1||nh===12||nh===13)?'È':'SONO'} <span class="word-highlight">${ore[nh]}</span> ${diff===15?'MENO UN QUARTO':'MENO '+n[diff].replace('E ','')}`;
     }
 
-    // 7. IMPOSTAZIONI
+    function setDigits(v1, v2, v3) {
+      const u1 = document.getElementById('unit-1'), u2 = document.getElementById('unit-2'), u3 = document.getElementById('unit-3');
+      if (v1 !== last1) { u1.innerHTML = [...String(v1)].map(c=>`<span class="digit-char">${c}</span>`).join(''); u1.classList.remove('flip-animate'); void u1.offsetWidth; u1.classList.add('flip-animate'); last1 = v1; }
+      if (v2 !== last2) { u2.innerHTML = [...String(v2)].map(c=>`<span class="digit-char">${c}</span>`).join(''); u2.classList.remove('flip-animate'); void u2.offsetWidth; u2.classList.add('flip-animate'); last2 = v2; }
+      if (v3 !== last3) { u3.innerHTML = [...String(v3)].map(c=>`<span class="digit-char">${c}</span>`).join(''); u3.classList.remove('flip-animate'); void u3.offsetWidth; u3.classList.add('flip-animate'); last3 = v3; }
+    }
+
+    setInterval(() => {
+      const now = new Date(), h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+      const hS = String(h).padStart(2,'0'), mS = String(m).padStart(2,'0'), sS = String(s).padStart(2,'0'), hhmm = `${hS}:${mS}`;
+      const dStr = now.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+      if (prefs.autoNight) {
+        const shouldNight = (h >= 22 || h < 7);
+        if (prefs.nightMode !== shouldNight) { prefs.nightMode = shouldNight; document.body.classList.toggle('night-mode', shouldNight); }
+      }
+
+      document.getElementById('clockHM').textContent = hhmm;
+      document.getElementById('clockSec').textContent = `:${sS}`;
+      document.getElementById('clockDate').textContent = dStr;
+
+      if (prefs.alarmTime && hhmm === prefs.alarmTime && alarmTriggeredMinute !== hhmm) {
+        alarmTriggeredMinute = hhmm; triggerAlert(`⏰ ${prefs.alarmLabel}`, `Sono le ${prefs.alarmTime}`);
+      }
+
+      const hBadge = document.getElementById('heroAlarmBadge');
+      if (prefs.alarmTime) {
+        const [ah, am] = prefs.alarmTime.split(':').map(Number);
+        const t = new Date(now); t.setHours(ah, am, 0, 0); if (t <= now) t.setDate(t.getDate()+1);
+        const diff = Math.floor((t - now)/1000);
+        hBadge.textContent = `⏰ ${prefs.alarmTime} (${prefs.alarmLabel}) • -${formatDur(diff)}`;
+        hBadge.classList.add('visible');
+        document.getElementById('mini-status-dock').innerHTML = `<div class="mini-pill" onclick="switchAppMode('alarm')">⏰ <strong>${prefs.alarmTime}</strong> (${prefs.alarmLabel}) • <span class="pill-accent">mancano ${formatDur(diff)}</span></div>`;
+      } else {
+        hBadge.classList.remove('visible');
+        document.getElementById('mini-status-dock').innerHTML = '';
+      }
+
+      document.getElementById('hand-sec').style.transform = `rotate(${s*6}deg)`;
+      document.getElementById('hand-min').style.transform = `rotate(${m*6 + s*0.1}deg)`;
+      document.getElementById('hand-hour').style.transform = `rotate(${(h%12)*30 + m*0.5}deg)`;
+      document.getElementById('ring-s').style.strokeDashoffset = 842 - (842*s)/60;
+      document.getElementById('ring-m').style.strokeDashoffset = 678 - (678*m)/60;
+      document.getElementById('ring-h').style.strokeDashoffset = 515 - (515*(h%12))/12;
+      document.getElementById('word-clock-box').innerHTML = timeToItalianWords(h, m);
+
+      if (appMode === 'clock' || appMode === 'alarm') {
+        setDigits(hS, mS, sS);
+        document.getElementById('date-display').textContent = now.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' });
+        document.getElementById('timer-progress-bar').style.width = '0%';
+      } else if (appMode === 'timer') {
+        setDigits(String(Math.floor(timerRemainingSec/3600)).padStart(2,'0'), String(Math.floor((timerRemainingSec%3600)/60)).padStart(2,'0'), String(timerRemainingSec%60).padStart(2,'0'));
+        document.getElementById('date-display').textContent = timerRunning ? 'TIMER IN CORSO' : 'TIMER PRONTO';
+        document.getElementById('timer-progress-bar').style.width = `${timerTotalSec>0?(timerRemainingSec/timerTotalSec)*100:0}%`;
+      } else if (appMode === 'stopwatch') {
+        if (swRunning) { swElapsedMs += Date.now() - swLastTick; swLastTick = Date.now(); }
+        const ts = Math.floor(swElapsedMs/1000);
+        setDigits(String(Math.floor(ts/60)).padStart(2,'0'), String(ts%60).padStart(2,'0'), String(Math.floor((swElapsedMs%1000)/10)).padStart(2,'0'));
+        document.getElementById('date-display').textContent = 'CRONOMETRO';
+      }
+    }, 100);
+
+    setInterval(() => {
+      if (timerRunning && timerRemainingSec > 0) {
+        timerRemainingSec--;
+        if (timerRemainingSec === 0) { timerRunning = false; renderSubbar(); triggerAlert('⏳ TIMER TERMINATO!', 'Conto alla rovescia completato.'); }
+      }
+    }, 1000);
+
+    window.switchAppMode = (mode) => {
+      appMode = mode;
+      document.querySelectorAll('.app-mode-btn').forEach(b => b.classList.toggle('active-pill', b.dataset.app === mode));
+      document.getElementById('clock-format-group').style.display = mode === 'clock' ? 'flex' : 'none';
+      document.getElementById('laps-list').innerHTML = '';
+      applyDigitVisibility(); renderSubbar();
+    };
+    document.querySelectorAll('.app-mode-btn').forEach(b => b.addEventListener('click', () => window.switchAppMode(b.dataset.app)));
+
+    function renderSubbar() {
+      const sb = document.getElementById('tool-subbar'); sb.innerHTML = '';
+      if (appMode === 'clock') { sb.classList.remove('visible'); return; }
+      sb.classList.add('visible');
+      if (appMode === 'timer') sb.innerHTML = `<button onclick="setTimerPreset(60)">1m</button><button onclick="setTimerPreset(300)">5m</button><button onclick="setTimerPreset(900)">15m</button><input type="number" id="custom-min" placeholder="Min" style="width:55px;" /><button onclick="applyCustomTimer()">Imposta</button><button class="active-pill" onclick="toggleTimer()">${timerRunning?'⏸ Pausa':'▶ Avvia'}</button><button onclick="resetTimer()">↺</button>`;
+      else if (appMode === 'stopwatch') sb.innerHTML = `<button class="active-pill" onclick="toggleStopwatch()">${swRunning?'⏸ Pausa':'▶ Avvia'}</button><button onclick="lapStopwatch()">🚩 Giro</button><button onclick="resetStopwatch()">↺</button>`;
+      else if (appMode === 'alarm') sb.innerHTML = `<input type="time" id="alarm-time-input" value="${prefs.alarmTime||'13:30'}" /><input type="text" id="alarm-label-input" value="${prefs.alarmLabel}" style="width:130px;" /><button class="active-pill" onclick="saveAlarm()">Attiva</button>${prefs.alarmTime?'<button onclick="clearAlarm()">Disattiva</button>':''}`;
+    }
+    window.setTimerPreset = sec => { timerRunning = false; timerTotalSec = timerRemainingSec = sec; renderSubbar(); };
+    window.applyCustomTimer = () => { const v = parseInt(document.getElementById('custom-min').value,10); if (v>0) setTimerPreset(v*60); };
+    window.toggleTimer = () => { getAudioCtx(); if (timerRemainingSec===0) timerRemainingSec = timerTotalSec; timerRunning = !timerRunning; renderSubbar(); };
+    window.resetTimer = () => { timerRunning = false; timerRemainingSec = timerTotalSec; renderSubbar(); };
+    window.toggleStopwatch = () => { swRunning = !swRunning; if (swRunning) swLastTick = Date.now(); renderSubbar(); };
+    window.lapStopwatch = () => { swLaps.unshift(`${document.getElementById('unit-1').textContent}:${document.getElementById('unit-2').textContent}.${document.getElementById('unit-3').textContent}`); swLaps = swLaps.slice(0,4); document.getElementById('laps-list').innerHTML = swLaps.map((l,i)=>`<span>Giro ${swLaps.length-i}: <strong>${l}</strong></span>`).join(' • '); };
+    window.resetStopwatch = () => { swRunning = false; swElapsedMs = 0; swLaps = []; document.getElementById('laps-list').innerHTML = ''; renderSubbar(); };
+    window.saveAlarm = () => { getAudioCtx(); const t = document.getElementById('alarm-time-input').value; if (!t) return; prefs.alarmTime = t; prefs.alarmLabel = document.getElementById('alarm-label-input').value.trim()||'Sveglia'; prefs.alarmSetTimestamp = Date.now(); alarmTriggeredMinute = ''; savePrefs(); renderSubbar(); };
+    window.clearAlarm = () => { prefs.alarmTime = null; prefs.alarmSetTimestamp = null; savePrefs(); renderSubbar(); };
+
+    function applyClockClasses() {
+      document.body.className = `${inScreensaver ? 'ss-active ' : ''}${prefs.style} ${prefs.nightMode ? 'night-mode' : ''}`.trim();
+    }
+    function applyDigitVisibility() {
+      const dc = document.getElementById('digits-container'), u1 = document.getElementById('unit-1'), u2 = document.getElementById('unit-2'), u3 = document.getElementById('unit-3'), s1 = document.getElementById('sep-1'), s2 = document.getElementById('sep-2');
+      dc.classList.remove('only-seconds');
+      if (appMode === 'clock' && prefs.style !== 'style-analog' && prefs.style !== 'style-rings') {
+        if (prefs.displayFormat === 'hms') { u1.style.display=s1.style.display=u2.style.display=s2.style.display=u3.style.display='flex'; }
+        else if (prefs.displayFormat === 'hm') { u1.style.display=s1.style.display=u2.style.display='flex'; s2.style.display=u3.style.display='none'; }
+        else { u1.style.display=s1.style.display=u2.style.display=s2.style.display='none'; u3.style.display='flex'; dc.classList.add('only-seconds'); }
+      } else { u1.style.display=s1.style.display=u2.style.display=s2.style.display=u3.style.display='flex'; }
+    }
+
+    document.getElementById('style-select').addEventListener('change', e => { prefs.style = e.target.value; applyClockClasses(); applyDigitVisibility(); savePrefs(); });
+    document.getElementById('font-select').addEventListener('change', e => { prefs.font = e.target.value; document.documentElement.style.setProperty('--clock-font', prefs.font); savePrefs(); });
+    document.getElementById('display-mode').addEventListener('change', e => { prefs.displayFormat = e.target.value; applyDigitVisibility(); savePrefs(); });
+    document.getElementById('toggle-shape').addEventListener('click', e => { prefs.isRounded = !prefs.isRounded; document.documentElement.style.setProperty('--card-radius', prefs.isRounded?'20px':'2px'); e.target.textContent = prefs.isRounded?'Tondi':'Quadrati'; savePrefs(); });
+    document.getElementById('sound-select').addEventListener('change', e => { prefs.ringtone = e.target.value; savePrefs(); });
+    document.getElementById('night-mode-btn').addEventListener('click', () => { prefs.nightMode = !prefs.nightMode; document.body.classList.toggle('night-mode', prefs.nightMode); savePrefs(); });
+    document.getElementById('burnin-btn').addEventListener('click', e => { prefs.antiBurnIn = !prefs.antiBurnIn; e.target.classList.toggle('active-pill', prefs.antiBurnIn); if (!prefs.antiBurnIn) { document.documentElement.style.setProperty('--shift-x','0px'); document.documentElement.style.setProperty('--shift-y','0px'); } savePrefs(); });
+    document.getElementById('viz-toggle-btn').addEventListener('click', e => { prefs.showViz = !prefs.showViz; document.getElementById('ss-audio-viz').classList.toggle('visible', prefs.showViz); e.target.classList.toggle('active-pill', prefs.showViz); savePrefs(); });
+    document.getElementById('almanac-toggle-btn').addEventListener('click', e => { prefs.showAlmanac = !prefs.showAlmanac; const al = document.getElementById('almanac-line'); al.textContent = ALMANAC_QUOTES[new Date().getDate() % ALMANAC_QUOTES.length]; al.classList.toggle('visible', prefs.showAlmanac); e.target.classList.toggle('active-pill', prefs.showAlmanac); savePrefs(); });
+    document.getElementById('scale-up').addEventListener('click', () => { prefs.scale = Math.min(1.5, +(prefs.scale+0.1).toFixed(1)); document.documentElement.style.setProperty('--clock-scale', prefs.scale); savePrefs(); });
+    document.getElementById('scale-down').addEventListener('click', () => { prefs.scale = Math.max(0.6, +(prefs.scale-0.1).toFixed(1)); document.documentElement.style.setProperty('--clock-scale', prefs.scale); savePrefs(); });
+    document.getElementById('fullscreen-btn').addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); });
+
+    document.querySelectorAll('.color-dot').forEach(d => d.addEventListener('click', () => { prefs.accent = d.dataset.accent; prefs.text = d.dataset.text; document.documentElement.style.setProperty('--accent-color', prefs.accent); document.documentElement.style.setProperty('--text-color', prefs.text); savePrefs(); }));
+    document.getElementById('custom-color-picker').addEventListener('input', e => { prefs.accent = e.target.value; document.documentElement.style.setProperty('--accent-color', prefs.accent); savePrefs(); });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active-pill'));
+      btn.classList.add('active-pill');
+      activePresetSlot = parseInt(btn.dataset.slot, 10);
+      const p = savedPresets[activePresetSlot];
+      if (p) { Object.assign(prefs, p); savePrefs(); syncClockUI(); }
+    }));
+    document.getElementById('save-preset-btn').addEventListener('click', e => {
+      savedPresets[activePresetSlot] = { style: prefs.style, font: prefs.font, bgMode: prefs.bgMode==='custom'?'oled':prefs.bgMode, accent: prefs.accent, isRounded: prefs.isRounded, displayFormat: prefs.displayFormat, digitWidth: prefs.digitWidth };
+      localStorage.setItem('deskclock_presets', JSON.stringify(savedPresets));
+      e.target.textContent = '✅'; setTimeout(() => e.target.textContent = '💾', 900);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.key.toLowerCase() === 'm') toggleMute();
+      else if (e.key.toLowerCase() === 's') { inScreensaver ? closeScreensaver() : openScreensaver(); }
+      else if (e.key.toLowerCase() === 't') openLyricsPanelWithQuery();
+      else if (e.key.toLowerCase() === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+      else if (e.key === 'ArrowRight' && inScreensaver) stepStation(1);
+      else if (e.key === 'ArrowLeft' && inScreensaver) stepStation(-1);
+    });
+
     function openSettings() {
       document.getElementById('geminiKeyInput').value = localStorage.getItem('mrd_gemini_key') || '';
       document.getElementById('auddKeyInput').value = localStorage.getItem('mrd_audd_key') || '';
+      document.getElementById('autoNightCheck').checked = !!prefs.autoNight;
       document.getElementById('settingsModal').style.display = 'flex';
     }
     function saveSettings() {
       localStorage.setItem('mrd_gemini_key', document.getElementById('geminiKeyInput').value.trim());
       localStorage.setItem('mrd_audd_key', document.getElementById('auddKeyInput').value.trim());
+      prefs.autoNight = document.getElementById('autoNightCheck').checked;
+      savePrefs();
       document.getElementById('settingsModal').style.display = 'none';
       alert('Impostazioni salvate!');
     }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function exportBackupJSON() {
+      const data = { stations: savedStations, deletedIds, favorites, clockPrefs: prefs, clockPresets: savedPresets, geminiKey: localStorage.getItem('mrd_gemini_key')||'', auddKey: localStorage.getItem('mrd_audd_key')||'' };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = 'music-radio-desk-backup.json'; a.click();
+    }
+    function importBackupJSON(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = e => {
+        try {
+          const d = JSON.parse(e.target.result);
+          if (d.stations) { savedStations = d.stations; localStorage.setItem('mrd_stations_v6', JSON.stringify(savedStations)); }
+          if (d.deletedIds) { deletedIds = d.deletedIds; localStorage.setItem('mrd_deleted_ids', JSON.stringify(deletedIds)); }
+          if (d.favorites) { favorites = d.favorites; localStorage.setItem('mrd_favorites', JSON.stringify(favorites)); }
+          if (d.clockPrefs) { prefs = { ...defaultPrefs, ...d.clockPrefs }; savePrefs(); }
+          if (d.clockPresets) { savedPresets = d.clockPresets; localStorage.setItem('deskclock_presets', JSON.stringify(savedPresets)); }
+          if (d.geminiKey) localStorage.setItem('mrd_gemini_key', d.geminiKey);
+          if (d.auddKey) localStorage.setItem('mrd_audd_key', d.auddKey);
+          alert('Backup ripristinato con successo!'); rebuildStationList(); syncClockUI();
+        } catch (err) { alert('File di backup non valido.'); }
+      };
+      r.readAsText(file);
     }
 
+    const canvas = document.getElementById('bg-canvas'), ctx = canvas.getContext('2d'), bgImg = document.getElementById('bg-image-layer');
+    let width, height, particles = [], matrixCols = [], gridOffset = 0, timeTick = 0;
+    function resizeCanvas() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initParticles(); }
+    window.addEventListener('resize', resizeCanvas);
+    function initParticles() {
+      particles = [];
+      let count = prefs.bgMode==='rain'?140:prefs.bgMode==='constellation'?65:prefs.bgMode==='bokeh'?24:110;
+      for (let i=0;i<count;i++) particles.push({ x:Math.random()*width, y:Math.random()*height, z:Math.random()*width, r:prefs.bgMode==='bokeh'?Math.random()*45+18:Math.random()*2.4+0.7, speedY:prefs.bgMode==='rain'?Math.random()*7+5:prefs.bgMode==='snow'?Math.random()*1.4+0.5:-(Math.random()*0.6+0.1), speedX:(Math.random()-0.5)*0.6, alpha:Math.random()*0.6+0.2, phase:Math.random()*Math.PI*2 });
+      matrixCols = Array.from({ length: Math.floor(width/18) }, () => Math.random()*-50);
+    }
+    document.getElementById('bg-mode').addEventListener('change', e => { prefs.bgMode = e.target.value; bgImg.classList.remove('visible'); savePrefs(); initParticles(); });
+    document.getElementById('upload-bg-btn').addEventListener('click', () => document.getElementById('custom-bg-input').click());
+    document.getElementById('custom-bg-input').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { bgImg.style.backgroundImage = `url(${ev.target.result})`; bgImg.classList.add('visible'); prefs.bgMode = 'custom'; }; r.readAsDataURL(f);
+    });
+    function renderBackground() {
+      if (inScreensaver) {
+        if (prefs.bgMode==='matrix') { ctx.fillStyle='rgba(9,9,11,0.14)'; ctx.fillRect(0,0,width,height); } else ctx.clearRect(0,0,width,height);
+        timeTick += 0.012;
+        if (prefs.bgMode==='stars'||prefs.bgMode==='snow'||prefs.bgMode==='embers') {
+          particles.forEach(p => { p.y+=p.speedY; p.x+=p.speedX; if(p.y<0)p.y=height; if(p.y>height)p.y=0; if(p.x<0)p.x=width; if(p.x>width)p.x=0; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=prefs.bgMode==='embers'?prefs.accent:`rgba(255,255,255,${p.alpha})`; ctx.fill(); });
+        } else if (prefs.bgMode==='pulsar') {
+          const cx=width/2,cy=height/2,mr=Math.hypot(cx,cy);
+          for(let i=0;i<5;i++){const r=(timeTick*110+i*(mr/5))%mr;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=prefs.accent;ctx.globalAlpha=Math.max(0,(1-r/mr)*0.35);ctx.lineWidth=2;ctx.stroke();} ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='dna') {
+          for(let i=0;i<=32;i++){const x=i*(width/32),a=i*0.28+timeTick*1.8,y1=height/2+Math.sin(a)*110,y2=height/2+Math.sin(a+Math.PI)*110;ctx.strokeStyle=prefs.accent;ctx.globalAlpha=0.16;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();ctx.fillStyle=prefs.accent;ctx.globalAlpha=0.55;ctx.beginPath();ctx.arc(x,y1,3.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,y2,3.5,0,Math.PI*2);ctx.fill();} ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='fireflies') {
+          particles.forEach(p=>{p.x+=Math.cos(timeTick+p.phase)*0.5;p.y+=Math.sin(timeTick*0.8+p.phase)*0.4;ctx.beginPath();ctx.arc(p.x,p.y,p.r*1.4,0,Math.PI*2);ctx.fillStyle=prefs.accent;ctx.globalAlpha=0.15+Math.max(0,Math.sin(timeTick*2.5+p.phase))*0.7;ctx.fill();}); ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='warp') {
+          const cx=width/2,cy=height/2; particles.forEach(p=>{p.z-=4.5;if(p.z<=1){p.z=width;p.x=Math.random()*width;p.y=Math.random()*height;}ctx.beginPath();ctx.arc((p.x-cx)*(width/p.z)+cx,(p.y-cy)*(width/p.z)+cy,Math.max(0.5,(1-p.z/width)*3),0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=(1-p.z/width)*0.85;ctx.fill();}); ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='hex') {
+          const s=42,hh=s*Math.sqrt(3);ctx.strokeStyle=prefs.accent;for(let c=-1;c<width/(s*1.5)+2;c++)for(let r=-1;r<height/hh+2;r++){const cx=c*s*1.5,cy=r*hh+(c%2===0?0:hh/2);ctx.globalAlpha=Math.max(0.03,Math.sin(timeTick*1.6+c*0.4+r*0.4)*0.14);ctx.beginPath();for(let k=0;k<6;k++){const ang=(Math.PI/3)*k;k===0?ctx.moveTo(cx+s*0.9*Math.cos(ang),cy+s*0.9*Math.sin(ang)):ctx.lineTo(cx+s*0.9*Math.cos(ang),cy+s*0.9*Math.sin(ang));}ctx.closePath();ctx.stroke();} ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='constellation') {
+          particles.forEach((p,i)=>{p.x+=p.speedX;p.y+=p.speedY;if(p.x<0||p.x>width)p.speedX*=-1;if(p.y<0||p.y>height)p.speedY*=-1;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle=prefs.accent;ctx.fill();for(let j=i+1;j<particles.length;j++){const d=Math.hypot(p.x-particles[j].x,p.y-particles[j].y);if(d<130){ctx.strokeStyle=prefs.accent;ctx.globalAlpha=(1-d/130)*0.3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke();}}}); ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='waves') {
+          for(let w=0;w<4;w++){ctx.beginPath();ctx.strokeStyle=prefs.accent;ctx.globalAlpha=0.22-w*0.04;ctx.lineWidth=2;for(let x=0;x<=width;x+=12){const y=height/2+Math.sin(x*0.004+timeTick*(1.2+w*0.2)+w)*(55+w*20);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();} ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='matrix') {
+          ctx.fillStyle=prefs.accent;ctx.font='14px monospace';const ch='0123456789ABCDEF';matrixCols.forEach((y,i)=>{ctx.fillText(ch[Math.floor(Math.random()*ch.length)],i*18,y*18);matrixCols[i]=(y*18>height&&Math.random()>0.97)?0:y+1;});
+        } else if (prefs.bgMode==='bokeh') {
+          particles.forEach(p=>{p.y+=p.speedY*0.5;p.x+=p.speedX*0.5;if(p.y<-60)p.y=height+60;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=prefs.accent;ctx.globalAlpha=0.08;ctx.fill();}); ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='sunset') {
+          const g=ctx.createLinearGradient(0,0,width,height),h1=(timeTick*12)%360;g.addColorStop(0,`hsla(${h1},65%,16%,0.65)`);g.addColorStop(1,`hsla(${(h1+65)%360},70%,10%,0.85)`);ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+        } else if (prefs.bgMode==='rain') {
+          ctx.strokeStyle=prefs.accent;particles.forEach(p=>{p.y+=p.speedY;if(p.y>height)p.y=-20;ctx.globalAlpha=p.alpha*0.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2,p.y+15);ctx.stroke();}); ctx.globalAlpha=1;
+        } else if (prefs.bgMode==='aurora') {
+          const x1=width/2+Math.sin(timeTick)*(width*0.25),y1=height*0.45+Math.cos(timeTick*0.8)*(height*0.15),g=ctx.createRadialGradient(x1,y1,20,x1,y1,width*0.55);g.addColorStop(0,prefs.accent+'38');g.addColorStop(1,'rgba(9,9,11,0)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+        } else if (prefs.bgMode==='grid') {
+          const hz=height*0.52;ctx.strokeStyle=prefs.accent+'33';for(let i=-12;i<=12;i++){ctx.beginPath();ctx.moveTo(width/2+i*35,hz);ctx.lineTo(width/2+i*190,height);ctx.stroke();}gridOffset=(gridOffset+0.7)%40;for(let y=hz;y<height;y+=22){const py=y+gridOffset*((y-hz)/(height-hz));if(py<height){ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(width,py);ctx.stroke();}}
+        }
+      }
+      requestAnimationFrame(renderBackground);
+    }
+
+    function syncClockUI() {
+      document.getElementById('style-select').value = prefs.style;
+      document.getElementById('font-select').value = prefs.font;
+      document.documentElement.style.setProperty('--clock-font', prefs.font);
+      document.getElementById('display-mode').value = prefs.displayFormat;
+      if (prefs.bgMode !== 'custom') document.getElementById('bg-mode').value = prefs.bgMode;
+      document.documentElement.style.setProperty('--card-radius', prefs.isRounded?'20px':'2px');
+      document.documentElement.style.setProperty('--accent-color', prefs.accent);
+      document.documentElement.style.setProperty('--text-color', prefs.text);
+      document.documentElement.style.setProperty('--clock-scale', prefs.scale);
+      document.documentElement.style.setProperty('--digit-width', `${prefs.digitWidth||0.78}ch`);
+      document.getElementById('sound-select').value = prefs.ringtone;
+      document.getElementById('ss-audio-viz').classList.toggle('visible', !!prefs.showViz);
+      document.getElementById('viz-toggle-btn').classList.toggle('active-pill', !!prefs.showViz);
+      const al = document.getElementById('almanac-line');
+      al.textContent = ALMANAC_QUOTES[new Date().getDate() % ALMANAC_QUOTES.length];
+      al.classList.toggle('visible', !!prefs.showAlmanac);
+      document.getElementById('almanac-toggle-btn').classList.toggle('active-pill', !!prefs.showAlmanac);
+      applyDigitVisibility();
+    }
+
+    let idleTimer;
+    function resetIdleTimer() {
+      document.body.classList.remove('idle');
+      clearTimeout(idleTimer);
+      if (inScreensaver) idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
+    }
+    ['mousemove','mousedown','touchstart','keydown'].forEach(evt => window.addEventListener(evt, resetIdleTimer));
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    syncClockUI();
+    resizeCanvas();
     loadApiStations();
+    renderBackground();
   </script>
 </body>
 </html>
